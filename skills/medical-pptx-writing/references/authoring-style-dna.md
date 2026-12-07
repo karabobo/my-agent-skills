@@ -1,6 +1,6 @@
 # Established Medical PPT Authoring Style
 
-This reference preserves the style distilled from the user's three representative medical academic decks. The governing definition is:
+This reference defines the house narrative and visual grammar for academic medical slide decks. The governing definition is:
 
 > **Conclusion-driven, evidence-closed-loop, page-focused, brand-restrained medical persuasion.**
 

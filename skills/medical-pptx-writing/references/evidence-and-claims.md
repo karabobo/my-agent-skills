@@ -64,7 +64,9 @@ Evidence strength still has to be accurate (an exploratory subgroup is not a pri
 | Mechanism / preclinical | `机制研究显示，[靶点] 阻断后 …` | `可能通过…，但不能证明…` |
 | Real-world | `真实世界研究中，…` | `真实世界同样有效` |
 | Single-arm | `单臂研究中，…` | `不能与对照直接比较` |
-| Population boundary | name the population in the sentence: `在 EGFR 突变 NSCLC 患者中，…` | `并非所有患者…` |
+| Population boundary | name the population in the sentence: `在生物标志物阳性患者中，…` | `并非所有患者…` |
+| Distinct endpoints | `ORR 与 OS 衡量不同临床终点` | `ORR 提升并不等于 OS 获益` |
+| Mature vs immature endpoint | `中位 PFS 延长至 11.2 个月；OS 数据尚未成熟（中位随访 14.0 个月）` | `延长的是 PFS 而不是 OS` |
 
 If the label alone would still mislead, move the limit to speaker notes or a backup slide; do not add a disclaimer to the slide.
 

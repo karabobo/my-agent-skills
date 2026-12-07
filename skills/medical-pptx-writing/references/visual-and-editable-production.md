@@ -1,5 +1,7 @@
 # Visual and Editable PPTX Production
 
+Full house rules (template precedence, `scripts/build_deck.py` + `assets/layouts.json`, font slots, whole-point sizes, `lang`, brackets, bare superscripts, single NLM reference box, figure attribution/de-identification, and speaker-notes recipe) are defined in [house-rules.md](house-rules.md). This reference covers visual hierarchy, editable object construction, and `python-pptx` / OOXML implementation patterns.
+
 ## Visual system first
 
 Define before slide production:
@@ -18,7 +20,7 @@ Use one visual center per slide. Establish reading order through position, scale
 
 1. Native PowerPoint text, shapes, connectors, tables, and charts
 2. SVG for scalable icons and scientific components
-3. Raster only for photographs, scans, pathology/radiology, faithful source figures, or visuals that cannot be reliably reconstructed
+3. Raster only for photographs, scans, pathology/radiology, faithful source figures, or visuals that cannot be reliably reconstructed (confirm patient de-identification on clinical/imaging assets, and add a compact `Adapted from Author Year^N` line below reproduced published figures per [house-rules.md](house-rules.md#8-figure-attribution-and-patient-de-identification))
 
 Never flatten a whole slide merely to preserve appearance.
 
@@ -131,6 +133,7 @@ unzip -p deck.pptx 'ppt/slides/slide*.xml' | grep -o 'noGrp="1"' | wc -l
   ```bash
   python3 scripts/pptx_text_audit.py deck.pptx --json      # audit only
   python3 scripts/pptx_text_audit.py deck.pptx --fix --output deck.fixed.pptx
+  python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --json
   ```
 
   A clean report is `missing_lang=0 wrong_lang=0 err_flags=0 non_integer_sizes=0`. The audit covers slides, notes, layouts and masters, and the repaired file must still open in PowerPoint (check by rendering one page).

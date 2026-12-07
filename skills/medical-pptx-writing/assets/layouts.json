@@ -1,0 +1,73 @@
+{
+  "canvas": {
+    "aspect": "16:9",
+    "width_emu": 12192000,
+    "height_emu": 6858000,
+    "safe_margin": 0.05
+  },
+  "typography": {
+    "latin": "Arial",
+    "ea": "微软雅黑",
+    "cs": "Arial",
+    "allowed_sizes_pt": [7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32],
+    "title_default_pt": 24,
+    "title_band_pt": [20, 32],
+    "body_default_pt": 14,
+    "meaning_default_pt": 14,
+    "refs_default_pt": 8,
+    "refs_floor_pt": 7
+  },
+  "palette": {
+    "primary": "0F4C81",
+    "dark_anchor": "1E293B",
+    "muted_grey": "64748B",
+    "surface_grey": "F1F5F9",
+    "warning": "B45309",
+    "background": "FFFFFF"
+  },
+  "layouts": {
+    "cover": {
+      "description": "Cover page: one core claim (<=18 zh chars), occasion/year subtitle, brand corner",
+      "zones": {
+        "title":        {"x": [0.07, 0.90], "y": [0.30, 0.48], "size_pt": 28, "bold": true,  "color": "1E293B", "ph_type": "ctrTitle"},
+        "subtitle":     {"x": [0.07, 0.85], "y": [0.50, 0.62], "size_pt": 16, "bold": false, "color": "64748B"},
+        "brand_corner": {"x": [0.65, 0.95], "y": [0.84, 0.93], "size_pt": 12, "bold": false, "color": "64748B"}
+      }
+    },
+    "divider": {
+      "description": "Chapter divider: section number + one-line causal handoff question",
+      "zones": {
+        "chapter_num":  {"x": [0.07, 0.25], "y": [0.28, 0.38], "size_pt": 28, "bold": true,  "color": "0F4C81"},
+        "title":        {"x": [0.07, 0.92], "y": [0.40, 0.58], "size_pt": 24, "bold": true,  "color": "1E293B", "ph_type": "title"}
+      }
+    },
+    "evidence": {
+      "description": "Standard evidence page: 0-12% title, 12-76% evidence + triad callout, 76-86% clinical meaning, 86-95% single NLM reference box",
+      "zones": {
+        "title":        {"x": [0.05, 0.95], "y": [0.04, 0.14], "size_pt": 24, "bold": true,  "color": "1E293B", "ph_type": "title"},
+        "evidence":     {"x": [0.05, 0.62], "y": [0.16, 0.75], "size_pt": 14, "bold": false, "color": "1E293B"},
+        "callout":      {"x": [0.65, 0.95], "y": [0.16, 0.75], "size_pt": 14, "bold": false, "color": "0F4C81"},
+        "meaning":      {"x": [0.05, 0.95], "y": [0.77, 0.85], "size_pt": 14, "bold": true,  "color": "0F4C81"},
+        "refs":         {"x": [0.05, 0.95], "y": [0.86, 0.95], "size_pt": 8,  "bold": false, "color": "64748B"}
+      }
+    },
+    "evidence_full": {
+      "description": "Full-width single-figure/table/forest-plot evidence page",
+      "zones": {
+        "title":        {"x": [0.05, 0.95], "y": [0.04, 0.14], "size_pt": 24, "bold": true,  "color": "1E293B", "ph_type": "title"},
+        "evidence":     {"x": [0.05, 0.95], "y": [0.16, 0.75], "size_pt": 14, "bold": false, "color": "1E293B"},
+        "meaning":      {"x": [0.05, 0.95], "y": [0.77, 0.85], "size_pt": 14, "bold": true,  "color": "0F4C81"},
+        "refs":         {"x": [0.05, 0.95], "y": [0.86, 0.95], "size_pt": 8,  "bold": false, "color": "64748B"}
+      }
+    },
+    "summary": {
+      "description": "Closing summary page: three takeaways + one outlook, no new evidence",
+      "zones": {
+        "title":        {"x": [0.05, 0.95], "y": [0.04, 0.14], "size_pt": 24, "bold": true,  "color": "1E293B", "ph_type": "title"},
+        "takeaways":    {"x": [0.05, 0.95], "y": [0.18, 0.76], "size_pt": 16, "bold": false, "color": "1E293B"},
+        "outlook":      {"x": [0.05, 0.95], "y": [0.78, 0.86], "size_pt": 14, "bold": true,  "color": "0F4C81"},
+        "refs":         {"x": [0.05, 0.95], "y": [0.87, 0.95], "size_pt": 8,  "bold": false, "color": "64748B"}
+      }
+    }
+  }
+}
