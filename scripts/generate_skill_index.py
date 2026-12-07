@@ -19,7 +19,7 @@ import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(SCRIPT_DIR)
-sys.path.insert(0, os.path.join(SCRIPT_DIR, "lib"))
+sys.path.insert(0, SCRIPT_DIR)
 
 from lib.skill_ir import (  # noqa: E402
     CATALOG_DESCRIPTION_MAX_LENGTH,

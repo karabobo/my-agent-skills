@@ -1,6 +1,13 @@
 {
   "version": 1,
   "targets": {
+    "antigravity": {
+      "name": "Google Antigravity",
+      "adapter": "antigravity",
+      "output": ".agents/skills",
+      "install_root": "~/.gemini/config/skills",
+      "kind": "skill-directory"
+    },
     "dsh": {
       "name": "DeepSeek Harness",
       "adapter": "dsh",

@@ -23,6 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCIHUB_SCRIPT = os.path.join(ROOT, "skills", "literature-source-archive", "scripts", "scihub_fetch.mjs")
 ABLESCI_SCRIPT = os.path.join(ROOT, "skills", "ablesci-literature-assist", "scripts", "ablesci_batch.mjs")
 ABLESCI_SKILL_DIR = os.path.dirname(os.path.dirname(ABLESCI_SCRIPT))
+HIGHLIGHT_SCRIPT = os.path.join(ROOT, "skills", "selective-literature-highlight", "scripts", "highlight_pdf.mjs")
 
 NODE = shutil.which("node")
 
@@ -80,6 +81,21 @@ class TestAbleSciBatch(unittest.TestCase):
         self.assertEqual(manifest.get("type"), "module")
 
 
+@unittest.skipIf(NODE is None, "node is not installed")
+class TestHighlightPdf(unittest.TestCase):
+    def test_script_exists_and_parses(self):
+        self.assertTrue(os.path.isfile(HIGHLIGHT_SCRIPT))
+        result = subprocess.run([NODE, "--check", HIGHLIGHT_SCRIPT], capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_self_test_reports_all_checks_passing(self):
+        result = run_node(HIGHLIGHT_SCRIPT, "--self-test")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertTrue(payload["ok"], payload)
+        self.assertGreaterEqual(len(payload["checks"]), 10)
+
+
 class TestLiteraturePolicyDocs(unittest.TestCase):
     """The Sci-Hub fallback must stay explicitly user-authorized in every doc."""
 
@@ -109,8 +125,10 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
             self.assertNotIn("必须保持**不可组合**", text)
         self.assertIn("noGrp", pptx)
         self.assertIn("nlm_short.ens", pptx)
-        self.assertIn("noGrp", workflow)
-        self.assertIn("nlm_short.ens", workflow)
+        # medical-reference-workflow delegates slide layout rules to medical-pptx-writing as single source.
+        self.assertIn("medical-pptx-writing", workflow)
+        self.assertNotIn("/Applications/EndNote", pptx)
+        self.assertNotIn("/Applications/EndNote", workflow)
 
     def test_pptx_forbids_hedging_and_disclaimers(self):
         pptx = self.read("skills", "medical-pptx-writing", "SKILL.md")
@@ -184,26 +202,54 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
         self.assertIn("20–32 pt", pptx)
         self.assertIn("24 pt", visual)
         self.assertIn("20–32 pt", visual)
-        workflow = self.read("skills", "medical-reference-workflow", "SKILL.md")
-        zh_part, en_part = workflow.split("## English", 1)
-        for part in (zh_part, en_part):
-            self.assertIn("微软雅黑", part)
-            self.assertIn("Arial", part)
+        # Authoring style DNA agrees with the <=20 Chinese chars / <=15 English words rule.
+        dna = self.read("skills", "medical-pptx-writing", "references", "authoring-style-dna.md")
+        self.assertIn("≤20 Chinese characters", dna)
+        self.assertNotIn("24–36 Chinese characters", dna)
+        # Storyline examples do not violate banned wording ("不等于").
+        storyline = self.read("skills", "medical-pptx-writing", "references", "storyline-and-blueprint.md")
+        self.assertNotIn("不等于", storyline)
+
+    def test_single_source_contracts_and_highlight_docs(self):
+        self.assertFalse(
+            os.path.exists(
+                os.path.join(ROOT, "skills", "medical-reference-workflow", "references", "handoff-contract-en.md")
+            )
+        )
+        contract = self.read("skills", "medical-reference-workflow", "references", "handoff-contract.md")
+        self.assertIn("## Status values", contract)
+        for field in ("inventory_status", "metadata_status", "endnote_status", "online_status", "ablesci_status", "claim_verdict", "coverage_state"):
+            self.assertIn(field, contract)
+        claims_ref = self.read("skills", "medical-pptx-writing", "references", "evidence-and-claims.md")
+        self.assertIn("### State evidence strength with the design, not with hedging", claims_ref)
+        highlight_skill = self.read("skills", "selective-literature-highlight", "SKILL.md")
+        for required in ("npm install", "scripts/highlight_pdf.mjs", "`near`", "`region`", "`occurrence`"):
+            self.assertIn(required, highlight_skill)
+        highlight_js = self.read("skills", "selective-literature-highlight", "scripts", "highlight_pdf.mjs")
+        for fn in ("export function findOccurrences", "export function selectOccurrences", "--self-test"):
+            self.assertIn(fn, highlight_js)
 
     def test_skills_are_single_bilingual_documents(self):
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        from lib.skill_ir import CATALOG_DESCRIPTION_MAX_LENGTH, normalize_description, parse_skill
+
         names = sorted(n for n in os.listdir(os.path.join(ROOT, "skills"))
                        if os.path.isdir(os.path.join(ROOT, "skills", n)) and not n.startswith("."))
         self.assertEqual(len(names), 10, names)
         for name in names:
             self.assertFalse(name.endswith(("-zh", "-en")), name)
-        for name in ("bibliographic-metadata-resolver", "endnote-pdf-retrieval",
-                     "literature-source-archive", "medical-reference-workflow",
-                     "pdf-claim-highlighter", "pptx-citation-inventory",
-                     "selective-literature-highlight", "ablesci-literature-assist"):
+            skill_path = os.path.join(ROOT, "skills", name, "SKILL.md")
             text = self.read("skills", name, "SKILL.md")
-            self.assertIn("## 中文", text, name)
+            self.assertIn("## 中文摘要", text, name)
             self.assertIn("## English", text, name)
             self.assertIn(f"name: {name}", text, name)
+            record = parse_skill(skill_path)
+            self.assertTrue(record.when_to_use, f"{name} missing whenToUse")
+            self.assertLessEqual(
+                len(normalize_description(record.when_to_use)),
+                CATALOG_DESCRIPTION_MAX_LENGTH,
+                f"{name} whenToUse exceeds {CATALOG_DESCRIPTION_MAX_LENGTH} chars",
+            )
 
 
 if __name__ == "__main__":

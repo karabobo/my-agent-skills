@@ -1,15 +1,22 @@
 ---
 name: excel-forest-plot
-description: Create Excel-ready forest plot workbooks and step-by-step Excel instructions from HR, OR, RR, risk ratio, hazard ratio, odds ratio, and 95% CI data. Use when the user asks to make a forest plot or 森林图 in Excel, needs vertical forest plot data layout, custom error bars, an HR=1 reference line, or an .xlsx template for point estimates with confidence intervals.
+description: "根据 HR、OR、RR 等点估计与 95% CI 生成可编辑的 Excel 森林图（.xlsx）或分步制图说明，含自定义误差线与参考线. / Create Excel-ready forest plot workbooks (.xlsx) and step-by-step Excel instructions from HR, OR, RR and 95% CI data, with custom error bars and a reference line."
+whenToUse: "用户提供 HR、OR、RR 等点估计与置信区间数据，要求制作 Excel 森林图（.xlsx 工作簿）或给出 Excel 森林图分步作图步骤时使用。 / Use when building an Excel (.xlsx) forest plot workbook or step-by-step Excel error-bar chart instructions from point estimates and CIs."
 ---
 
-# Excel Forest Plot
+# Excel Forest Plot / Excel 森林图制作
 
-## Overview
+## 中文摘要
+
+将点估计（HR、OR、RR 等）与置信区间转化为可维护的原生 Excel 森林图工作簿（`.xlsx`）或分步手工操作说明。默认采用分类轴 + 自定义误差线 + `Reference = 1` 参考线，脚本 `scripts/create_forest_plot_workbook.py` 依赖 `xlsxwriter`。
+
+## English
+
+### Overview
 
 Help the user turn point estimates and confidence intervals into an Excel forest plot. Default to a vertical Excel chart because it is easiest to maintain with native Excel category axes and custom vertical error bars.
 
-## Workflow
+### Workflow
 
 1. Extract one row per comparison:
    - `label`
@@ -31,7 +38,9 @@ Help the user turn point estimates and confidence intervals into an Excel forest
 
 5. For instructions-only answers, give the user the completed data table plus concise Excel steps for adding custom error bars and the reference line.
 
-## Script Usage
+### Setup & Script Usage
+
+`scripts/create_forest_plot_workbook.py` requires Python 3 and `xlsxwriter` (`python3 -m pip install xlsxwriter`).
 
 Use the bundled script when the user wants a file, template, or repeatable output:
 
@@ -58,7 +67,7 @@ Accepted CSV column names:
 - Lower CI: `lower`, `low`, `lcl`, or `ci_low`
 - Upper CI: `upper`, `high`, `ucl`, or `ci_high`
 
-## Manual Excel Steps
+### Manual Excel Steps
 
 Use this structure when explaining how to create the chart in Excel:
 
@@ -74,7 +83,7 @@ Use this structure when explaining how to create the chart in Excel:
    - Set a sensible minimum and maximum that include every CI and `1`.
    - Add a clear axis title such as `Hazard ratio (log scale)`.
 
-## Output Standards
+### Output Standards
 
 - Show the exact Excel-ready table when answering in chat.
 - State that Excel does not have a native forest plot chart type; the practical method is a line or scatter chart plus custom error bars.

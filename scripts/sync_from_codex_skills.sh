@@ -35,6 +35,7 @@ while IFS= read -r raw_name || [[ -n "$raw_name" ]]; do
     --exclude '.DS_Store' \
     --exclude '__pycache__/' \
     --exclude '*.pyc' \
+    --exclude 'node_modules/' \
     --exclude 'outputs/' \
     "$source_dir/" "$target_dir/"
 

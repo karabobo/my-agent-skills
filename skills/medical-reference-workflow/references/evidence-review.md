@@ -1,28 +1,44 @@
-# 论断核对与高亮验收
+# Claim review and highlight acceptance
 
-用于已授权的论断审计/高亮，不扩展单纯下载任务。既有表格可加列或附表，无需重建。
+This is the single source for claim verdicts, highlight modes, annotation policy, and acceptance. `pdf-claim-highlighter` and `selective-literature-highlight` reference it instead of restating it. Use it only for authorized claim review or highlighting; it does not expand a plain download request. Existing spreadsheets can gain columns or a sidecar table; no rebuild is required.
 
-## 最小证据单元
+## Smallest evidence unit
 
-保留 `claim_id`、`original_statement`；复合句拆出独立 `proposition_id`，关联父 claim，分别记录 `verdict`。`suggested_edit` 单列，不能用改写后的命题替代原句再判 supported。父句只有全部必要组成部分获支持才可标 supported；一个有效数字不能为“唯一”“因而改善”等额外主张背书。
+Keep `claim_id` and `original_statement`. Split a compound sentence into `proposition_id`s linked to the parent claim, each with its own `verdict`. Keep `suggested_edit` in a separate column; a rewritten proposition never replaces the original sentence when judging `supported`. A parent sentence is `supported` only when every necessary component is supported; one valid number does not endorse extra assertions such as "only" or "therefore improves".
 
-每个片段有稳定 `evidence_id`，关联命题、work/occurrence、文件版本与哈希、PDF页及印刷页、结果/图表位置、短摘录。逐项核对：人群、干预/对照、检测指标、时间点、终点、分母/单位；不适用项写不适用，缺失项写未确认。特别区分细胞计数、增殖标志物、TCR克隆、基因表达签名，不用相似术语合并。
+Give every evidence span a stable `evidence_id` linked to the proposition, work/occurrence, file version and hash, PDF page and printed page, result/table/figure location, and a short excerpt. Check each of: population, intervention/comparator, measure, time point, endpoint, denominator/unit; write `not_applicable` where irrelevant and `pending` where unverified. Keep distinct measures distinct — cell counts, proliferation markers, TCR clonality, and gene-expression signatures are not interchangeable.
 
-记录 `source_scope`：本研究结果、引言转述、综述总结或方法定义。正文/补充材料可得时，定量或机制结论必须读相应方法、结果/图表及限定脚注；摘要仅用于定位，确实只有摘要时标为摘要级证据。引言引用的既往研究须追溯或标“原始研究未核读”。一个研究有局限不等于其中所有观察都无效：保留可核实的最小命题，隔离不能外推的部分。
+Record `source_scope`: this study's result, introduction citing others, review summary, or methods definition. When the full text or supplement is available, quantitative or mechanistic conclusions require reading the matching methods, results/figures, and qualifying footnotes; the abstract only locates them, and abstract-only sources are labeled abstract-level evidence. A prior study cited in the introduction is traced to the original or marked "original not read". A study's limitations do not void every observation in it: keep the smallest verifiable proposition and isolate what cannot be generalized.
 
-## 模式与批注策略
+## Verdicts
 
-- `highlight_mode=direct_support`（默认）：高亮获支持的最小命题；父复合句可以仍为部分支持。无直接支持则记录原因，不凑数量。
-- `highlight_mode=closest_passage`：仅在用户要求“最贴近”等授权下使用。可标相关观察、反证、方法或适用范围限定；记录 `evidence_role=direct|closest|counter|context` 和 `support_limit`。关系尚不清楚的片段不标。模式不得改变原句的证据判定。
-- `annotation_policy=color_only`：用户要求无文字批注时，副本中的评论标注只允许 Highlight，content/title/subject 为空，无 Popup、便签或其他评论类型。差异写在外部台账，原件不改。原有链接/表单与评论标注分开处理，不借清理批注改写正文。
+| Verdict | Meaning |
+|---|---|
+| `supported` | every necessary component is directly supported by the cited work |
+| `partially_supported` | some components supported, at least one unsupported or unverified |
+| `contradicted` | the source states the opposite or a materially different value |
+| `not_found` | no supporting passage located after reading the relevant sections |
+| `source_mismatch` | the evidence comes from a different population, disease, dose, version, or work than the claim implies |
 
-同一证据被多个命题复用时，共用一个 evidence/highlight ID，不重复涂抹；每个命题仍保留独立判断。附加来源没有被原PPT引用时标“建议补引”，不伪造原页引用序号，不擅改PPT。
+A related abstract or secondary commentary is not automatically support for a cited quantitative claim. Distinguish author manuscript, supplement, and final article. Clinical interpretation beyond the source is labeled separately from what the source states.
 
-## 两道验收
+## Highlight modes and annotation policy
 
-1. **语义验收**：从每条原句反查对应片段。是否支持所标命题？是否漏了时间点、人群、表头、分母、置信区间或改变解释的限定？没有支持也必须有结论。包含旁白、屏幕字、图示因果、脚注；不把用户未要求的备注纳入。
-2. **位置验收**：重新打开输出，对每个标注页按正常阅读大小检查每处框。双栏、跨页句、上标、海报紧行距和表格须特别检查；限定具体命中区域，不将全文所有相同词/数字一并涂亮。框准不等于语义通过。
+- `highlight_mode=direct_support` (default): highlight the smallest supported proposition; the parent compound sentence may remain `partially_supported`. Without direct support, record the reason; never pad the count.
+- `highlight_mode=closest_passage`: only when the user authorizes it (e.g. asks for "the closest passage"). May mark related observations, counter-evidence, methods, or scope limits; record `evidence_role=direct|closest|counter|context` and `support_limit`. Do not mark spans whose relation is unclear. The mode never changes the verdict of the original sentence.
+- `annotation_policy=color_only`: when the user asks for no text annotations, the copy may contain only Highlight annotations with empty content/title/subject — no Popup, sticky note, or other comment type. Discrepancies go into the external ledger; the original stays unmodified. Existing links/forms are handled separately from comment annotations; never rewrite page content while cleaning annotations.
 
-纯高亮输出可运行 `selective-literature-highlight/scripts/check_pdf_highlights.mjs`（若 `fitz` 可导入也可用同目录的 `check_pdf_highlights.py`）；用 `--expected-count` 对照台账。脚本仅检查评论标注结构、框范围、页数、文本和页面内容流；资源/排版及语义仍需目视验收。`--render` 可追加隐藏标注后的逐像素比较；差异须审查，不能静默忽略或据此断言正文已改。
+Pass `highlight_mode` and `annotation_policy` down to every sub-stage unchanged; never reset the user's choice. Without authorization, create no highlighted copy for anything other than `supported`.
 
-完成表中每个范围内命题必须是：`marked`（关联高亮）、`reused`（关联既有高亮）、`no_support`（解释）、`source_missing`（缺口/下一步）或 `not_marked`（有证据但不需高亮，解释）。任一未核对项只能明确报告为未完成，不能把“已取得文件”当“已完成证据闭环”。验收演练见 [acceptance-cases.md](acceptance-cases.md)。
+When one evidence span serves several propositions, share one evidence/highlight ID and do not mark it twice; each proposition keeps its own verdict. A supplementary source that the original deck does not cite is labeled "suggested citation"; never invent a slide reference number or edit the deck.
+
+## Two acceptance passes
+
+1. **Semantic pass:** start from each original sentence and find its span. Does it support the marked proposition? Is a time point, population, table header, denominator, confidence interval, or meaning-changing qualifier missing? Unsupported items still need a conclusion. Include narration, on-screen text, causal arrows in diagrams, and footnotes; exclude notes the user did not request.
+2. **Position pass:** reopen the output and inspect every annotated page at normal reading size, box by box. Check two-column layouts, sentences across lines or pages, superscripts, tight poster leading, and tables with particular care. Restrict each mark to the intended region — never mark every identical word or number on the page. A well-placed box is not a semantic pass.
+
+For highlight-only output run `selective-literature-highlight/scripts/check_pdf_highlights.mjs` (or `check_pdf_highlights.py` in the same folder when `fitz` imports) with `--expected-count` matching the ledger. The checker covers annotation structure, box bounds, page count, text, and content streams only; resources/layout and semantics still need visual acceptance. `--render` adds a pixel comparison with annotations hidden; differences must be reviewed, never ignored, and never taken alone as proof that page content changed.
+
+## Coverage
+
+Every in-scope proposition ends in one `coverage_state`: `marked` (linked highlight), `reused` (linked existing highlight), `no_support` (explained), `source_missing` (gap and next step), or `not_marked` (evidence exists but no highlight needed, explained). Any unchecked item is reported as incomplete; "file acquired" never counts as "evidence loop closed". Rehearsal cases are in [acceptance-cases.md](acceptance-cases.md).

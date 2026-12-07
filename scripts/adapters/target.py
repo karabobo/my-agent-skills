@@ -36,12 +36,17 @@ def _copy_resources(record: SkillIR, skill_dir: str, *, include_agents: bool = F
             shutil.copy2(source, target)
 
 
-def _skill_markdown(record: SkillIR, *, include_model: bool = True) -> str:
+def _skill_markdown(
+    record: SkillIR,
+    *,
+    include_model: bool = True,
+    include_when_to_use: bool = True,
+) -> str:
     lines = ["---", f"name: {record.name}"]
     if include_model and record.model:
         lines.append(f"model: {yaml_quote(record.model)}")
     lines.append(f"description: {yaml_quote(record.description)}")
-    if record.when_to_use:
+    if include_when_to_use and record.when_to_use:
         lines.append(f"whenToUse: {yaml_quote(record.when_to_use)}")
     if record.disable_model_invocation:
         lines.append("disable-model-invocation: true")
@@ -51,14 +56,27 @@ def _skill_markdown(record: SkillIR, *, include_model: bool = True) -> str:
     return "\n".join(lines)
 
 
-def render_skill_directory(record: SkillIR, output_root: str, *, include_model: bool = True) -> str:
+def render_skill_directory(
+    record: SkillIR,
+    output_root: str,
+    *,
+    include_model: bool = True,
+    include_agents: bool = False,
+    include_when_to_use: bool = True,
+) -> str:
     safe_name = _safe_name(record.name)
     skill_dir = os.path.join(output_root, safe_name)
     os.makedirs(skill_dir, exist_ok=True)
     target = os.path.join(skill_dir, "SKILL.md")
     with open(target, "w", encoding="utf-8") as handle:
-        handle.write(_skill_markdown(record, include_model=include_model))
-    _copy_resources(record, skill_dir)
+        handle.write(
+            _skill_markdown(
+                record,
+                include_model=include_model,
+                include_when_to_use=include_when_to_use,
+            )
+        )
+    _copy_resources(record, skill_dir, include_agents=include_agents)
     return target
 
 

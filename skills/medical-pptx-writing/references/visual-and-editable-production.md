@@ -138,7 +138,7 @@ unzip -p deck.pptx 'ppt/slides/slide*.xml' | grep -o 'noGrp="1"' | wc -l
 ## Bottom-left reference list
 
 - Build exactly one text box per slide, anchored bottom-left, spanning the content width above the bottom margin, aligned with the left text margin.
-- One paragraph per reference in NLM short style (`nlm_short.ens`): authors, title, journal, year, volume(issue), pages or article number. Apply NLM author truncation (first six authors then "et al.") as the style does.
+- One paragraph per reference in NLM short style (`nlm_short.ens`): authors, title, journal, year, volume(issue), pages or article number. Apply the author-list truncation that `nlm_short.ens` defines (open the style or export one reference from EndNote to confirm it; do not assume a fixed author count).
 - Type size 8 pt by default; tighten line spacing rather than dropping size. Go to 7 pt only when the list genuinely cannot fit, and never below 7 pt. No bullets, no images, no per-reference shapes.
 - Never include DOI, URL, access date, or descriptive filler such as `在线查看`, `查看原文`, `Available from:`, or "accessed on". Keep those in the evidence manifest.
 - After the render pass, confirm the box is complete, unclipped, inside the slide, and not covered by other objects.

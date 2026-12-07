@@ -1,9 +1,16 @@
 ---
 name: medical-pptx-writing
-description: Plan, research, write, design, and produce evidence-based medical PowerPoint decks with a causal storyline, traceable claims, and editable vector-first objects. Use for medical education, disease education, product training, clinical trial interpretation, mechanism, guideline, safety-management, competitive-landscape, or oncology decks, including creating a new deck, rebuilding a supplied deck, or turning a literature package into a presentation.
+description: "策划、撰写、设计并生成循证医学 PPTX 幻灯片（医学教育、疾病科普、产品培训、临床试验解读、机制、指南与安全性管理）：结论标题、因果故事线、论断可追溯、原生矢量可编辑. / Plan, write, design and produce evidence-based, editable vector-first medical PowerPoint decks (medical/disease education, product training, trial readout, mechanism, guidelines, safety) with causal storyline and traceable claims."
+whenToUse: "用户要求新建、改写、重构或美化循证医学 PPTX（学术汇报、产品培训、临床研究解读、机制、指南解读），或按本库版式规范修复幻灯片时使用。 / Use when planning, authoring, redesigning, or repairing an editable, evidence-based medical PowerPoint (.pptx) deck."
 ---
 
-# Medical PPTX Writing
+# Medical PPTX Writing / 循证医学 PPTX 撰写与制作
+
+## 中文摘要
+
+以受控的循证创作流程（简报 → 证据与论断台账 → 因果故事线 → 页面蓝图 → 医学文案 → 原生可编辑 PPTX → 逐页渲染质检）制作医学幻灯片。强制遵守本仓库版式规范：无组合锁（`noGrp`）、微软雅黑 + Arial、整磅字号与逐 run 校对语言（`pptx_text_audit.py` 零告警）、24 pt 结论标题、英文方括号置信区间、句号前无括号上标角标、左下角单文本框 8 pt NLM short 参考文献（无 DOI/URL），以及 `references/evidence-and-claims.md` 中的禁用对冲措辞与设计词替代表。
+
+## English
 
 Create medical presentations as a controlled authoring workflow, not as one-shot slide generation.
 
@@ -13,10 +20,10 @@ The core sequence is:
 
 `Brief -> evidence -> claim ledger -> causal storyline -> slide blueprint -> medical copy -> visual system -> editable PPTX -> render verification -> delivery`
 
-## Required companion skills
+## Required companion skills and fallbacks
 
-- For local PPTX creation or editing, read and follow the installed `presentations` skill before implementation.
-- For PDF rendering and visual verification, read and follow the installed `pdf` skill.
+- When running in Codex with installed `presentations` and `pdf` skills, read and follow them for PPTX generation and PDF visual verification.
+- On other agent runtimes where those companion skills are absent, build native `.pptx` files with `python-pptx` (plus `lxml` for OOXML attributes such as `<a:ea>`, `lang`, and `baseline`), convert to PDF via LibreOffice (`soffice --headless --convert-to pdf deck.pptx`), and rasterize pages for full-size visual inspection (`pdftoppm -png -r 150 deck.pdf slide`).
 - If the user supplies a reference deck or template, preserve its master, layouts, typography, palette, and recurring components unless the user requests a redesign.
 
 ## Non-negotiable principles
@@ -25,7 +32,7 @@ The core sequence is:
 2. Make each section answer a question created by the previous section.
 3. Map every non-trivial medical claim to a source before finalizing copy.
 4. Match population, analysis set, denominator, endpoint, cutoff, and statistical definition—not only the headline number.
-5. Say what the data support at the strength the data allow; keep direct evidence, exploratory findings, mechanism, and inference distinct.
+5. Say what the data support at the strength the data allow; keep direct evidence, exploratory findings, mechanism, and inference distinct. Carry that strength with the design label (`探索性分析中`, `事后分析显示`, `机制研究显示`, `真实世界研究中`), never with hedging words — see the substitution table in [references/evidence-and-claims.md](references/evidence-and-claims.md).
 6. Use concise, presentation-ready Chinese or English.
 7. Build a native, editable PPTX. Do not flatten whole slides into images.
 8. Use visual emphasis only to clarify evidence, never to exaggerate it.
@@ -41,19 +48,19 @@ These rules override generic PowerPoint advice whenever this skill produces, reb
 - **Typography defaults: 微软雅黑 (Microsoft YaHei) for Chinese, Arial for Latin text.** Emit both slots on every run (`<a:latin typeface="Arial"/>` and `<a:ea typeface="微软雅黑"/>`, with `<a:cs typeface="Arial"/>`), and set the same pair in the slide master/theme defaults so new objects inherit it. Do not leave the inherited theme font (usually Calibri/等线) in place, and do not mix in a third family for emphasis — use weight, size, or color instead.
 - **Font size is decided when the text is written, in whole points.** Pick from 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32 and set `sz` once, on the run, before the text enters the deck. Never scale a text box, enable auto-fit shrink, or resize a copied block to make text fit — that is exactly what produces 10.5, 13.13 and 8.63 pt. If the copy does not fit at a whole size, shorten the copy or split the slide. Floor: 20 pt for titles, 7 pt for the reference list.
 - **Proofing language is set on every run as that run is written.** The moment a run is created — including runs a library inserts with its own defaults, or that are copied from a template — set `<a:rPr lang="zh-CN"/>` for Chinese and `lang="en-US"` for Latin text, and give the paragraph a matching `<a:endParaRPr lang="…"/>`. A deck that inherits en-US proofs Chinese with an English dictionary and shows red underlines even though nothing is wrong. Clear any `err="1"` flag carried over from earlier edits. `python3 scripts/pptx_text_audit.py deck.pptx --json` only confirms what was authored — `missing_lang=0 wrong_lang=0 err_flags=0 non_integer_sizes=0` — and its `--fix` is a fallback for inherited files, not the production method. Never solve this by turning off the reader's spell-check.
-- **Confidence intervals take English square brackets.** Write `68% [95% CI 52–81]` or `HR 0.62 [95% CI 0.48–0.80]`; never `（95% CI …）`, `(95% CI …)` or a CI left dangling without brackets. Brackets wrap the interval only — a P value, a denominator or a unit stays outside them. Brackets appear nowhere else on a finished slide.
+- **Confidence intervals take English square brackets.** Write `68% [95% CI 52–81]` or `HR 0.62 [95% CI 0.48–0.80]`; never `（95% CI …）`, `(95% CI …)` or a CI left dangling without brackets. Brackets wrap the interval only — a P value, a denominator or a unit stays outside them. Brackets appear nowhere else in slide copy. The reference box is not slide copy, but the NLM web elements that would bring brackets (`[Internet]`, `[cited …]`) are already excluded by the no-URL/no-access-date rule below.
 - **Citation markers are bare superscript numerals placed before the sentence-ending punctuation.** In the copy sheet write `中位 OS 达到 21.9 个月^1。` — the caret marks a superscript run — and in the PPTX set that run to `baseline="30000"` at one size step below the body text. Never `[1]`, `(1)` or any bracketed form, and never after the full stop. Several sources are one superscript run of comma-separated digits (`^1,3`).
 - **Title size: 24 pt by default, 20–32 pt allowed.** Stay inside that band; treat a title that will not fit at 20 pt as a signal to shorten it or split the slide, not to shrink it further. Body copy, meaning lines and the reference box scale below the title and never above 32 pt.
-- **The bottom-left reference list is one single text box per slide, set at 8 pt by default.** Never split it into several text boxes, one shape per reference, or an image. Set it in standard NLM short style matching `/Applications/EndNote 2025/Styles/nlm_short.ens`: authors, title, journal, year, volume(issue), pages or article number. Drop to 7 pt only when the reference list genuinely will not fit at 8 pt, never below 7 pt.
+- **The bottom-left reference list is one single text box per slide, set at 8 pt by default.** Never split it into several text boxes, one shape per reference, or an image. Set it in standard NLM short style as defined by EndNote's bundled `nlm_short.ens`: authors, title, journal, year, volume(issue), pages or article number. Drop to 7 pt only when the reference list genuinely will not fit at 8 pt, never below 7 pt.
 - **No DOI, URL, access date, or descriptive filler in that text box** — no `在线查看`, `查看原文`, `Available from:`, "accessed on", or similar. Identifiers belong in the evidence manifest, not the visible footnote.
 - Keep the reference text box editable, and after rendering verify that it is complete, inside the slide, unclipped, and not overlapping other content.
-- **No defensive hedging, no disclaimers, no extrapolation on slides.** Banned wording: `不能证明`, `不能推出`, `不能仅凭`, `不足以说明`, `不能简单说`, `不能断言`, `不能确定`, `不能确认`, `不能保证`, `不能承诺`, `不能视为`, `不能当作`, `无法说明`, `无法证明`, `不等于`, `不等同于`, `并非`, `并不是`, `而不是`, `不是…而是…`, `不代表`, `不构成`, `未必`, `尚不能`, `还不能`, `更准确地说`; `仅供参考`, `仅供内部使用`, `本材料不构成医疗建议`, `请咨询专业医师`, `尚需进一步验证`, `有待证实`, `初步结果显示`, `可能有效`, "for reference only", "not medical advice", "further validation is needed"; `所有患者`, `全人群`, `同类药物均可`, `class effect`, `真实世界同样有效`, `可推广至…`.
+- **No defensive hedging, no disclaimers, no extrapolation on slides.** The single authoritative banned-wording list, and the design-label substitutions to use instead, live in [references/evidence-and-claims.md#forbidden-slide-wording](references/evidence-and-claims.md#forbidden-slide-wording). Read it before writing copy and scan every slide against it before delivery. Examples in templates and prompts must obey it too.
 
 ## Page recipes
 
 Pick the page type first, then fill it in. Every page type answers one question and its title is that answer. Full skeletons, title patterns and copy examples are in [references/page-kit.md](references/page-kit.md).
 
-**Title rules.** Every slide title is a complete sentence that states the conclusion, not a section label: subject, verb, result. Keep it to two lines at most — 15 words in English, 20 characters in Chinese — written in active voice, with the number in the title. Read the titles alone, in order: they must reproduce the argument without the slides. When a title does not fit, split the slide; never shrink the font, compress the leading, or cut the sentence.
+**Title rules.** Every evidence-page title is a complete sentence that states the conclusion, not a section label: subject, verb, result, with the key number in the title. Keep every title to two lines at most — 15 words in English, 20 characters in Chinese — written in active voice. Cover, section-divider (a question), and mechanism titles follow the length and voice rules but need no number. Read the titles alone, in order: they must reproduce the argument without the slides. When a title does not fit, split the slide; never shrink the font, compress the leading, or cut the sentence.
 
 | Page type | The one job | Skeleton |
 |---|---|---|

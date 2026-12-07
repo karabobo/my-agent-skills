@@ -1,7 +1,8 @@
 # Multi-Agent Skills Archive
 
 This repository stores canonical skills once and renders agent-specific variants
-for Codex, DeepSeek Harness, Cline, Cursor, Gemini CLI, pi, and future agents.
+for Google Antigravity, Codex, DeepSeek Harness, Cline, Cursor, Gemini CLI, pi,
+and future agents.
 It follows the bigpowers model: **edit `skills/` only; generated adapter output is
 never hand-edited**.
 
@@ -48,9 +49,10 @@ SKILL-INDEX.md                 # GENERATED — navigation index (gitignored)
 skills-to-archive.txt
 ```
 
-Each skill is a single bilingual document: `SKILL.md` carries a `## 中文` and an
-`## English` section with the same procedure, so one skill serves both languages
-and no `-zh`/`-en` duplicates exist. The medical-reference workflow resolves DOI
+Each skill is a single document with a bilingual `description` (Chinese + English
+triggers), a concise `## 中文摘要`, and an authoritative `## English` procedure,
+serving both languages without `-zh`/`-en` duplicate files or full-body token
+duplication. The medical-reference workflow resolves DOI
 and bibliographic metadata after citation extraction, then
 checks the named local EndNote library before online sources. Online retrieval
 runs open access first, then user-authorized institutional access, and finally a
@@ -76,12 +78,15 @@ Generated output directories are ignored by Git and should not be edited.
 
 ```bash
 ./scripts/sync-skills.sh --target dsh
+./scripts/sync-skills.sh --target antigravity
+./scripts/sync-skills.sh --target antigravity --install   # installs to ~/.gemini/config/skills
 ./scripts/sync-skills.sh --target codex
 python3 scripts/sync_skills.py --target all
 python3 scripts/sync_skills.py --target cursor --output /tmp/mycodex-cursor
 ```
 
-Initial targets are DSH, Codex, Cline, Cursor, Gemini CLI, and pi. Adding a
+Configured targets are Antigravity (`.agents/skills`, global `~/.gemini/config/skills`),
+DSH, Codex, Cline, Cursor, Gemini CLI, and pi. Adding a
 new agent means adding its output contract to `config/targets.json`, writing an
 adapter under `scripts/adapters/`, registering it, and adding renderer tests;
 the canonical skill bodies remain unchanged.

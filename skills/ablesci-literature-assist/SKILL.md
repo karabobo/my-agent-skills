@@ -1,19 +1,14 @@
 ---
 name: ablesci-literature-assist
 description: "英文文献的科研通 AbleSci 求助、已有上传文件下载与核验，支持无头浏览器与批量执行；中文或其他非英文文献不适用. / AbleSci/科研通 mutual-aid requests for English literature only: one DOI at a time, download and verify uploaded PDFs, headless and batch mode included."
+whenToUse: "常规渠道仍缺英文文献 PDF，且用户要求在科研通（AbleSci）发帖求助、下载已上传文件或验收采纳时使用；中文及非英文文献禁用。 / Use when the user asks to post, download, verify, or accept English-language literature requests on AbleSci (科研通); never for non-English items."
 ---
 
-# 科研通文献求助 / AbleSci literature assist
+# AbleSci literature assist / 科研通文献求助
 
-## 中文
+## 中文摘要
 
-本文件的 English 一节是登录、逐篇求助、普通下载线路、PDF 核验、积分与采纳边界的唯一操作规范；下面的中文要点只是触发与交接提示，不另造规则。
-
-无头或批量执行时调用 `../ablesci-literature-assist/scripts/ablesci_batch.mjs`：首次需 `--login` 交互登录一次：它一定会打开可见窗口并保持到登录成功（默认最多等 300 秒，`--login-wait` 可调），窗口关闭时把会话写进持久化 profile，其后即可 `--headless`；发布求助必须显式 `--publish`，采纳文件必须显式 `--accept`，其余规则与英文版一致。
-
-只处理英文文献，并从待下载清单选取一篇 DOI。核对科研通提取的题名、DOI 和期刊后再按用户授权发布。下载后确认 PDF 身份、页数和完整性，归档并记录来源；错误文件不采纳。验证码由用户完成；优先普通线路，未经逐篇明确授权不使用扣积分高速通道。若用户只要求下载，则保留求助待采纳状态并说明。
-
-将求助详情、最终文件、验证结果及是否采纳写回引文清单；不记录账号密码、Cookie、临时下载链接。此阶段不能代替原文论断核验。
+仅处理英文文献的科研通（AbleSci）逐篇求助、已上传 PDF 下载与校验（中文及其他非英文文献不适用）。优先使用 `scripts/ablesci_batch.mjs`（首次 `--login` 可见窗口交互登录并写入持久化 profile，之后默认 `--headless`）；发布必须显式 `--publish`，采纳必须显式 `--accept`，未经逐篇授权不使用扣积分「高速通道」。下载后核验 PDF 身份、页数与完整性并写回清单（状态见交接契约 `ablesci_status`），不记录密码、Cookie 或临时下载链接。详细操作规范以下方 English 节为准。
 
 ## English
 

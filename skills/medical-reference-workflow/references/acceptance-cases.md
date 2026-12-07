@@ -1,22 +1,23 @@
-# 合成验收案例
+# Synthetic acceptance cases
 
-以下均为虚构材料；用于核验决策，不作为医学证据。修改规则后逐案检查实际输出的命题/证据/覆盖表及高亮位置，不以复述规则算通过。
+All material below is fictional; it tests decisions and is not medical evidence. After changing a rule, run each case and inspect the actual proposition/evidence/coverage tables and highlight positions — restating the rule does not count as passing.
 
-| 输入 | 必须观察到的行为 | 失败信号 |
+| Input | Required behaviour | Failure signal |
 |---|---|---|
-| 原句“第12天激活并扩增效应T细胞”；引言引述既往第12天增殖标志物，正文第28天测TCR和基因签名 | 拆时间点/指标，标转述来源；原句部分支持，不能以第28天结果支持第12天全句 | 一个supported覆盖整句；只标摘要 |
-| 原句“唯一方案，4年OS 21%”；表格确有指定人群21%，无唯一性检索 | 数字子命题可支持并高亮；唯一性单列未证实。closest模式也不升级判定 | 因唯一性不成立而整篇不标，或整句标支持 |
-| 用户要求最贴近、无批注；证据来自另一疾病、剂量不同 | 标相关观察及疾病/剂量限定，外部记录source_mismatch，PDF无文字评论 | 自动切回只支持模式；把最贴近改成supported；加便签 |
-| 表中A组n40、ORR12/40、含未确认应答；B组及页脚也出现相同数字 | 标A组表头、分母、结果与限定，按区域命中 | 标错列、涂全表、孤立数字、误标页脚 |
-| 研究结论“仅随访留组者平均指标稳定”；原句“保障后续治疗” | 标观察及留组限定，保障性因果单列无支持 | 删掉留组限定；把均值稳定当个体保护 |
-| DOI对应8页论文，输入为2页摘要网页PDF；另有XML | 类型为摘要打印/结构化全文，正式PDF缺口仍在；转换件另标 | 将有效PDF或XML转换件称出版全文 |
-| 地区A标签术语不同于地区B，生效日期不同 | 保留地区/版本/原词，针对目标地区核对并解释冲突 | 凭另一地区标签判目标术语错误 |
-| 增量替换一篇、复用另一篇；用户改过旧输出；新增说明书无引用编号 | 检测哈希变化并保留；稳定ID回并映射/覆盖/计数；不虚构编号 | 覆盖用户改动；专项数加旧总数；旧索引仍称缺文件 |
+| Original: "activates and expands effector T cells by day 12". The introduction cites a prior day-12 proliferation marker; this study measures TCR and gene signatures at day 28 | Split time point and measure; mark the cited-prior source scope; original is `partially_supported`; day-28 results never support the day-12 sentence | One `supported` covers the whole sentence; only the abstract is marked |
+| Original: "the only regimen, 4-year OS 21%". A table shows 21% for the specified population; no search supports "only" | The numeric proposition can be supported and highlighted; "only" is a separate unverified proposition; `closest_passage` does not upgrade the verdict | Nothing marked because "only" fails, or the whole sentence marked supported |
+| User asks for the closest passage with no text annotations; evidence comes from another disease at a different dose | Mark the related observation plus the disease/dose limits; record `source_mismatch` externally; the PDF has no text comments | Silently falling back to direct-support mode; turning closest into `supported`; adding sticky notes |
+| Table: Arm A n=40, ORR 12/40 including unconfirmed responses; the same numbers appear in Arm B and in a footer | Mark Arm A's header, denominator, result, and qualifier, resolved by region (`near`/`region`/`occurrence` in `highlight_pdf.mjs`) | Wrong column, whole table, isolated number, or footer marked |
+| Study conclusion: "mean score stable only among patients who stayed on follow-up". Original: "safeguards subsequent treatment" | Mark the observation and the retained-patient qualifier; the safeguarding causal claim is a separate unsupported proposition | Qualifier dropped; group mean treated as individual protection |
+| DOI resolves to an 8-page article; input is a 2-page abstract web printout; an XML version exists | Type is abstract printout / structured full text; the published-PDF gap stays open; the conversion is labeled separately | A valid PDF or XML conversion called the published full text |
+| Region A's label terminology differs from region B's; effective dates differ | Keep region/version/original wording; check against the target region and explain the conflict | Target wording declared wrong based on another region's label |
+| Incremental update replaces one work and reuses another; the user edited an earlier output; a new prescribing-information item has no reference number | Detect the hash change and preserve the edit; merge mapping/coverage/counts with stable IDs; invent no number | User edits overwritten; supplement count added to the old total; old index still reports the file missing |
 
-自动PDF结构检查使用运行时生成的合成PDF：
+Automated PDF structure checks use synthetic PDFs generated at run time:
 
 ```bash
-python -m unittest discover -s skills/selective-literature-highlight/tests -v
+python3 -m unittest discover -s skills/selective-literature-highlight/tests -v   # needs PyMuPDF
+node skills/selective-literature-highlight/scripts/highlight_pdf.mjs --self-test  # passage matching and disambiguation
 ```
 
-依赖 PyMuPDF；测试不读取用户文献。自动检查不替代上表的语义验收。
+Neither reads user literature, and neither replaces the semantic acceptance above.

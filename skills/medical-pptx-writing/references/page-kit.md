@@ -25,7 +25,7 @@
 1. **完整句子**：标题是一句能独立成立的话——主语 + 动词 + 结果。`[方案] 将中位 OS 延长 6.2 个月` 合格；`疗效数据`、`关于 EGFR 20 外显子插入突变` 不合格。
 2. **不超过 15 词 / 两行**：英文 ≤15 词，中文 ≤20 字，最多两行。
 3. **主动语态**：`[方案] 降低 3 级不良事件发生率`，不是 `3 级不良事件发生率被观察到降低`。
-4. **带数字**：`ORR 提升至 68%` 才算结论；`疗效显著`、`大幅改善`、`值得关注` 都不算。
+4. **带数字（证据页）**：`ORR 提升至 68%` 才算结论；`疗效显著`、`大幅改善`、`值得关注` 都不算。封面、章节页（问句）和机制页遵守长度与语态规则，不强制带数字。
 5. **只读标题能讲完故事**：把全篇标题单独抄成一段，能读出「问题 → 证据 → 结论 → 落地」才算合格；读不出来，说明标题写的是主题不是结论。
 
 ### 两条硬约束
@@ -62,7 +62,7 @@
 
 ### 英文页（Action titles）
 
-Same five rules for English decks. An action title is a complete sentence under 15 words, at most two lines, in active voice, carrying the number, and readable as the whole argument when the titles are read alone. If the title does not fit, split the slide; never shrink the font.
+Same five rules for English decks. An action title is a complete sentence under 15 words, at most two lines, in active voice, carrying the number on evidence pages, and readable as the whole argument when the titles are read alone. If the title does not fit, split the slide; never shrink the font.
 
 ## 数字三件套
 
@@ -116,7 +116,7 @@ Same five rules for English decks. An action title is a complete sentence under 
 
 ## 5. 机制
 
-- **用途**：解释为什么这个方案可能有效。
+- **用途**：解释这个方案起效的机制依据。
 - **骨架**：通路示意（原生形状/矢量）+ 2–3 个关键节点标注 + 一句落点。
 - **示例**：`[靶点] 阻断 [通路] 后，[细胞] 的 [表型] 由 [A] 转为 [B]`
 - **上限**：节点 ≤5 个，箭头不交叉。
@@ -166,7 +166,7 @@ Same five rules for English decks. An action title is a complete sentence under 
 
 - **用途**：说明与现有选择相比的位置。
 - **骨架**：同源对比图（头对头数据）+ 一句边界说明。
-- **示例**：`头对头研究中，[方案] 的 [终点] 优于 [对照]（[数值]）`
+- **示例**：`头对头研究中，[方案] 的 [终点] 优于 [对照]，HR h [95% CI a–b]`
 - **上限**：只对比同源数据。
 - **坏法**：跨试验直接比数值。
 

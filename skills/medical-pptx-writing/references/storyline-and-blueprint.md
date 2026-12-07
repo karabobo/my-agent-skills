@@ -21,7 +21,7 @@ For each chapter define:
 Example handoffs:
 
 - `充分启动免疫只是第一步，能否转化为更早、更深的肿瘤控制？`
-- `一次缓解并不等于长期生存，这种作用能否持续？`
+- `缓解已经出现，这种作用能否持续转化为长期生存？`
 - `长期获益只有在风险可管理时才能落地，如何识别和处理毒性？`
 
 ## Storyline prompt
@@ -40,7 +40,7 @@ Example handoffs:
 | Title | Question or evidence-matched conclusion |
 | Key claim | One primary claim |
 | Evidence/visual | Exact study, chart, diagram, or table |
-| Interpretation | What the evidence means and does not mean |
+| Interpretation | What the evidence means; its limits go to speaker notes or backup slides, never onto the slide as hedging |
 | Clinical meaning | Relevance to decision or understanding |
 | Transition | Link from previous and question for next |
 | Source | Claim-source locator |
@@ -51,5 +51,5 @@ Example handoffs:
 
 ## Medical copy prompt
 
-> Write concise, presentation-ready medical copy from the approved blueprint. Preserve population, setting, key statistic, and necessary qualification. Use natural professional language, not academic paragraphs or slogans. Do not add conclusions absent from the source. Use qualified language for exploratory, real-world, or mechanistic evidence. Return title, body copy, takeaway, and citation text.
+> Write concise, presentation-ready medical copy from the approved blueprint. Preserve population, setting, key statistic, and necessary qualification. Use natural professional language, not academic paragraphs or slogans. Do not add conclusions absent from the source. Carry the strength of exploratory, real-world, or mechanistic evidence with a design label (exploratory, post hoc, mechanistic, real-world), never with hedging or disclaimers; obey the forbidden-wording list. Return title, body copy, takeaway, and citation text.
 

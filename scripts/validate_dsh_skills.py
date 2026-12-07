@@ -36,11 +36,12 @@ import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(SCRIPT_DIR)
-sys.path.insert(0, os.path.join(SCRIPT_DIR, "lib"))
+sys.path.insert(0, SCRIPT_DIR)
 
 from lib.skill_ir import (  # noqa: E402
     CATALOG_DESCRIPTION_MAX_LENGTH,
     SKILL_NAME_RE,
+    _parse_frontmatter,
     normalize_description,
 )
 
@@ -132,8 +133,9 @@ def validate_tree(root: str) -> Report:
                 "(use the kebab-case canonical key)"
             )
 
-        name = _field(raw, "name")
-        description = _field(raw, "description")
+        fields = _parse_frontmatter(raw)
+        name = fields.get("name", "")
+        description = fields.get("description", "")
 
         # R3
         if not name:
@@ -163,19 +165,22 @@ def validate_tree(root: str) -> Report:
 
         # R6
         for key in BOOLEAN_KEYS:
-            value = _field(raw, key)
+            value = fields.get(key, "")
             if value and value.lower() not in ("true", "false", "yes", "no", "on", "off", "1", "0"):
                 report.error(f"{dir_name}: {key} must be a boolean, got {value!r}")
 
-        # R7 — relative links must resolve inside the skill directory.
+        # R7 — relative links must resolve inside the skill tree.
+        root_abs = os.path.abspath(root)
         for target in LINK_RE.findall(body):
             if target.startswith(("http://", "https://", "#", "mailto:")):
                 continue
             path_part = target.split("#", 1)[0]
             if not path_part:
                 continue
-            resolved = os.path.normpath(os.path.join(skill_dir, path_part))
-            if not os.path.exists(resolved):
+            resolved = os.path.abspath(os.path.join(skill_dir, path_part))
+            if os.path.commonpath([root_abs, resolved]) != root_abs:
+                report.error(f"{dir_name}: referenced path escapes skill root: {target}")
+            elif not os.path.exists(resolved):
                 report.error(f"{dir_name}: referenced path does not exist: {target}")
 
         # R8

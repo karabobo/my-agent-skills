@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib
 
 ADAPTERS = {
+    "antigravity": "adapters.antigravity",
     "dsh": "adapters.dsh",
     "codex": "adapters.codex",
     "cline": "adapters.cline",

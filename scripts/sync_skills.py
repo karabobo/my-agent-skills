@@ -147,7 +147,7 @@ def main() -> int:
                 count = install_tree(output, root)
                 print(f"sync_skills: installed {count} skills -> {root}")
                 if args.install_deps:
-                    failures = [name for name, code in install_node_deps(root, rendered_names(output)) if code != 0]
+                    failures = [skill_name for skill_name, code in install_node_deps(root, rendered_names(output)) if code != 0]
                     if failures:
                         print(f"sync_skills: npm install failed for {', '.join(failures)}", file=sys.stderr)
                         return 1

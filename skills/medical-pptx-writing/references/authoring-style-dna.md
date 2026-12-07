@@ -54,7 +54,7 @@ The audience should not need to infer the message by reading the chart alone.
 Rules:
 
 - one claim per title;
-- prefer one line and roughly 24–36 Chinese characters when the template allows;
+- at most two lines: ≤20 Chinese characters or ≤15 English words (the title rules in `SKILL.md` and `page-kit.md` govern);
 - retain the decisive subject, population/setting, direction, endpoint, and key number;
 - shorten or split before reducing title size;
 - question titles are transitions and must be explicitly answered later.

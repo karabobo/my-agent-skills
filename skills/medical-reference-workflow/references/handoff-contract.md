@@ -1,41 +1,56 @@
-# 文献流程交接契约
+# Literature workflow handoff contract
 
-组合多个阶段或整理 PPTX 文献包时使用。保留现有清单的列与行顺序；可增加映射列或附表，不为套用本契约而重写旧表。
+Use this whenever two or more stages share a manifest, or when assembling a slide-literature package. Preserve an existing manifest's columns and row order; add mapping columns or a sidecar table rather than rewriting a legacy sheet just to fit this contract.
 
-## 身份
+## Identity
 
-- **文献 ID（work ID）：**对应一篇被引作品或一个独立版本，贯穿题录、EndNote、联网来源、求助和 PDF 核验。
-- **引用出现 ID（occurrence ID）：**对应 PPT 某一页的一次引用，关联文献 ID，保留页码、页面原话和角标/位置。多次引用可指向同一文献 ID。
-- **论断 ID（claim ID）：**对应一条可核验的页面表述，关联页码、引用出现记录与被引文献。复合表述可拆成多个论断 ID。
+- **Work ID:** one cited publication or one distinct version. Reuse it across metadata, EndNote, online acquisition, mutual aid, and PDF checks.
+- **Occurrence ID:** one appearance on one slide, linked to a work ID; keep slide number, `reference_index`, exact displayed citation, and marker/location. Several occurrences may share a work ID.
+- **Claim ID:** one checkable slide assertion, linked to its slide/occurrence and the cited work. A compound assertion may yield several claim IDs.
 
-不能仅凭作者或主题相似就合并会议摘要、正式论文、补充材料或指南更新版。身份不明时保留暂定关系及竞争候选。
+Never merge a conference abstract, full paper, supplement, or updated guideline merely because authors or topic match. When identity is uncertain, keep a provisional link and the competing candidates.
 
-## 阶段字段
+For a pre-existing row-per-citation CSV, its row number can be the occurrence ID; add or map a stable work ID, including for duplicates, without discarding original columns. If the user asks for a new schema, a work table plus an occurrence table is cleaner than repeating work metadata on every slide row.
 
-分别记录 `metadata_status`、`endnote_status`、`online_status`、`pdf_status`、`claim_verdict`，不能用一个“完成”状态代替五种状态。PPT 上印出的 DOI、标题保留在原始字段；题录核实后才写入已确认字段。归档 PDF 记录来源类别、稳定落地页、版本、文件路径、页数和 SHA-256。多个来源的尝试可单列日志，用文献 ID 关联；不保存凭据、Cookie 或临时下载链接。
+## Stage fields
 
-现有的一行一条引文 CSV，可用原“编号”作为引用出现 ID，再增加或映射稳定的文献 ID；重复引文也不丢弃原有列。若用户要求全新结构，文献表与引用出现表分开，比每页重复抄写题录更清晰。
+Keep the five status fields separate: `metadata_status`, `endnote_status`, `online_status`, `pdf_status`, `claim_verdict`. Never let one "complete" flag stand for all five. Keep printed DOI/title in raw fields; write verified DOI/title only after the metadata stage. For an archived PDF record source kind, stable landing URL, version, file path, page count, and SHA-256. Source attempts may live in a separate log keyed by work ID. Never store credentials, cookies, or expiring download links.
 
-## PPTX 文献包 PDF 命名
+## Status values
 
-整理 PPTX 文献包时，PDF 文件名统一为 `Px-x，author-year-title.pdf`；同一文献被多页引用时为 `Px-x，Px-x，Px-x，author-year-title.pdf`，列全全部引用位置。
+This table is the single source of allowed values. Skills reference it instead of redefining their own. Machine values are English snake_case; `尚未确认` is only the human-facing label for any `pending` / unresolved value.
 
-- `P` 后第一个数字是引用所在的幻灯片页码（按 PPTX 页面顺序，从 1 开始），连字符后第二个数字是该文献在该页参考文献 list 中的编号；不是 PDF 页码，也不是全套文献的全局编号。
-- 提取时保留 `slide` 与 `reference_index`。页面已有编号时沿用；未编号时按页面文献 list 的显示顺序从 1 编号；顺序不明时目视核对，仍无法确定则标为尚未确认，不能猜测。去重后仍保留同一文献的全部 `(slide, reference_index)` 组合，按页码、页内序号升序排列，仅去除完全重复的组合。
-- `author-year-title` 使用核实后的首作者姓氏、发表年份和文献标题；仅将文件系统不允许的字符替换为安全字符。题录缺失时在清单注明尚未确认，不编造。
-- 例：某文献位于第 3 页文献 list 第 2 条、第 8 页第 1 条、第 12 页第 4 条，命名为 `P3-2，P8-1，P12-4，Smith-2024-Example article title.pdf`。
-- 原件与高亮副本均使用上述文件名。不得在 PDF 文件名中添加 `highlight`、`highlighted` 等高亮状态前后缀；需要同时保留时分目录存放，原件不覆盖，在清单记录各版本路径与标注状态。
-- 交付前逐一核对文件名前缀与清单中的全部引用位置、题录及实际路径一致；新增引用后同步更新全部引用前缀和清单路径。
+| Field | Stage (skill) | Allowed values |
+|---|---|---|
+| `inventory_status` | `pptx-citation-inventory` | `extracted`, `pending` (truncated, ambiguous, or unknown order), `no_reference_on_slide` |
+| `metadata_status` | `bibliographic-metadata-resolver` | `verified`, `probable_needs_review`, `ambiguous`, `not_indexed`, `source_error` |
+| `endnote_status` | `endnote-pdf-retrieval` | `copied_verified`, `already_present_verified`, `record_no_pdf`, `no_record`, `ambiguous_or_mismatched` |
+| `online_status` | `literature-source-archive` | `verified_pdf`, `existing_verified`, `not_found`, `metadata_ambiguous`, `wrong_or_incomplete_pdf`, `unresolved_after_authorized_sources`, `user_handled` |
+| `ablesci_status` | `ablesci-literature-assist` | `dry_run`, `posted`, `blocked_by_existing_request`, `downloaded_verified`, `accepted`, `left_pending`, `rejected_after_authorization`, `needs_review` |
+| `claim_verdict` | `pdf-claim-highlighter`, `selective-literature-highlight` | `supported`, `partially_supported`, `contradicted`, `not_found`, `source_mismatch` (definitions in [evidence-review.md](evidence-review.md)) |
+| `coverage_state` | highlight acceptance | `marked`, `reused`, `no_support`, `source_missing`, `not_marked` (definitions in [evidence-review.md](evidence-review.md)) |
 
-- 无实际文献列表的说明书页使用 `reference_index=null`、`P页码，机构或药品-年份-标题.pdf`，在映射解释未编号；建议补引来源不添加虚构PPT引用位置。
-- 文件名超过目标文件系统限制时，保留全部引用前缀与作者年份，截短标题并附稳定work ID；完整标题及缩短原因留在题录，检查碰撞。前缀本身过长时改用work ID文件名并保留完整映射，不静默遗漏引用位置。
+`user_handled` covers Chinese-language literature, conference items, and website-only citations that stay with the user by default.
 
-## 增量修订与当前入口
+## PDF naming for a slide-literature package
 
-沿用 work/occurrence/claim/evidence ID；以输出路径和哈希记录基线，实际文件变化时先核对，不覆盖用户修改。新资料只更新受影响的命题、映射、题录、来源、索引、覆盖状态和计数；替换/复用不重复累计。维护一个当前交付入口，列版本、基线、变更、`merged|supplement_pending_merge`。专项包不能冒充已回并整包；不能回并时明确差量和待合并项，保留旧版本。
+When assembling a slide-literature package, name every PDF `Px-x，author-year-title.pdf`. A work cited on several slides lists every location: `Px-x，Px-x，Px-x，author-year-title.pdf`. The separator after each location is the full-width comma `，`.
 
-## 完成核对
+- After `P`, the first number is the slide number (PPTX order, from 1); the number after the hyphen is the work's position in that slide's reference list. It is neither a PDF page number nor a global reference number.
+- Keep `slide` and `reference_index` during extraction. Reuse a printed number; number an unnumbered list from 1 in visible order; when order is unclear check visually, and if it is still unclear mark it `pending` — never guess. After de-duplication keep every `(slide, reference_index)` pair of the work, sorted by slide then index, dropping only exact duplicates.
+- `author-year-title` uses the verified first-author surname, publication year, and title; replace only characters the file system forbids. If metadata is missing, record `pending` in the manifest rather than inventing it.
+- Example: a work at slide 3 item 2, slide 8 item 1, and slide 12 item 4 is named `P3-2，P8-1，P12-4，Smith-2024-Example article title.pdf`.
+- Originals and highlighted copies use the same file name. Never add `highlight` / `highlighted` to a file name; keep the two sets in separate folders, never overwrite an original, and record each version's path and annotation state in the manifest.
+- A prescribing-information slide without a printed reference list uses `reference_index=null` and `P<slide>，<organization or product>-<year>-<title>.pdf`, with the mapping marked unnumbered. A suggested additional source gets no invented slide location.
+- If a name exceeds the target file-system limit, keep every location prefix plus author and year, shorten the title, and append the stable work ID; keep the full title and the reason in the metadata and check for collisions. If the prefix alone is too long, use a work-ID file name and keep the full mapping — never silently drop a location.
+- Before delivery, check every file-name prefix against all locations, metadata, and actual paths in the manifest. When a citation is added, update the prefix and the manifest path together.
 
-分别核对 PPT 引用次数、独立文献数、题录已核实数、各来源 PDF 数、未解决文献数、各类论断判断数及高亮副本数。每项未完成记录原因与下一途径。有 PDF 不等于论断获支持；高亮须在论断台账中对应到原文位置和限定语。
+## Incremental revisions and the current entry point
 
-论断核对/高亮的完成条件遵循 [evidence-review.md](evidence-review.md) 的逐命题覆盖与两道验收；命名、题录核实或PDF已取得均不替代证据判断。
+Reuse work/occurrence/claim/evidence IDs. Record a baseline as output paths plus hashes; when a delivered file has changed, compare before writing and never overwrite the user's edits. New material updates only the affected propositions, mappings, metadata, sources, indexes, coverage states, and counts; replacements and reuse are not double-counted. Maintain one current delivery entry that lists version, baseline, changes, and `merged` or `supplement_pending_merge`. A focused supplement must not pose as the merged full package; when it cannot be merged, state the delta and pending merges and keep the previous version.
+
+## Completion checks
+
+Reconcile counts separately: slide occurrences, distinct works, verified metadata, PDFs by source, unresolved works, claims by verdict, and highlighted copies. Every incomplete item needs a reason and a next route. Holding a PDF is not claim support; a highlight is evidence only when the claim ledger ties it to the exact passage and its qualifiers.
+
+Claim-review and highlight completion follows the per-proposition coverage and the two acceptance passes in [evidence-review.md](evidence-review.md); naming, verified metadata, or an acquired PDF never replace an evidence judgment.
