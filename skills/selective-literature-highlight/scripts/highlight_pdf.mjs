@@ -3,7 +3,7 @@
 //
 // Each request names a page and an exact passage. Matching ignores whitespace
 // (so "12/40" matches text split as "12/" + "40", and CJK text works), and the
-// highlight covers only the matched characters, one quad per text line.
+// highlight groups only nearby characters on the same text line.
 //
 // A passage that occurs more than once on the page is an error unless the
 // request disambiguates it — the same number often appears in another arm,
@@ -22,15 +22,16 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { opacityError } from "./pdf_annotations.mjs";
 
 const DEFAULT_COLOR = [1, 0.85, 0.2];
-const DEFAULT_OPACITY = 0.3;
+const DEFAULT_OPACITY = 0.28;
 
 function usage() {
   console.error("Usage: node scripts/highlight_pdf.mjs SOURCE.pdf OUTPUT.pdf SPEC.json");
   console.error("       node scripts/highlight_pdf.mjs --self-test");
   console.error(
-    'SPEC: {"highlights":[{"page":3,"text":"12/40 (30%)","near":"Arm A","color":[1,0.85,0.2],"opacity":0.3}]}',
+    'SPEC: {"highlights":[{"page":3,"text":"12/40 (30%)","near":"Arm A","color":[1,0.85,0.2],"opacity":0.28}]}',
   );
   console.error("Optional per request: occurrence (1-based), near, near_occurrence, region [x1,y1,x2,y2], all");
 }
@@ -39,30 +40,43 @@ function usage() {
 // Matching (pure functions — no PDF dependencies, covered by --self-test)
 // ---------------------------------------------------------------------------
 
-function stripSpace(value) {
-  return String(value).replace(/\s+/g, "");
+const DISCRETIONARY_HYPHEN = "\u00ad";
+const graphemes = new Intl.Segmenter();
+
+function normalizeText(value) {
+  return value.normalize("NFKC").replace(/[−–—]/gu, "-").replace(/\s+/gu, "");
 }
 
-/** Index every non-whitespace character back to (item, char offset). */
-export function buildIndex(items) {
+/** Keep normalized characters tied to the original glyph span. */
+function buildIndex(items) {
   let haystack = "";
   const map = [];
   items.forEach((item, itemIndex) => {
     const raw = String(item.text ?? "");
-    for (let offset = 0; offset < raw.length; offset += 1) {
-      if (/\s/.test(raw[offset])) continue;
-      haystack += raw[offset];
-      map.push({ item: itemIndex, offset });
+    const next = items[itemIndex + 1];
+    const lineEnd = next && (item.hasEOL || next.y < item.y - itemHeight(item) * 0.5);
+    for (const { segment, index } of graphemes.segment(raw)) {
+      const end = index + segment.length;
+      const text = /[-\u00ad]$/u.test(segment) && lineEnd && !raw.slice(end).trim()
+        && /[A-Za-z]$/u.test(raw.slice(0, index)) && /^\s*[A-Za-z]/u.test(next.text)
+        ? DISCRETIONARY_HYPHEN
+        : normalizeText(segment).replaceAll(DISCRETIONARY_HYPHEN, "");
+      haystack += text;
+      for (let i = 0; i < text.length; i += 1) map.push({ item: itemIndex, offset: index, end: end - 1 });
     }
   });
   return { haystack, map };
+}
+
+function itemHeight(item) {
+  return Math.abs(item.height || Math.hypot(item.transform?.[2] ?? 0, item.transform?.[3] ?? 0) || 10);
 }
 
 function itemBox(item, fromChar, toChar) {
   const raw = String(item.text ?? "");
   const length = Math.max(1, raw.length);
   const width = Math.abs(item.width || 1);
-  const height = Math.abs(item.height || 10);
+  const height = itemHeight(item);
   const x1 = item.x + width * (fromChar / length);
   const x2 = item.x + width * ((toChar + 1) / length);
   return [x1, item.y - height * 0.25, x2, item.y + height * 0.9];
@@ -98,17 +112,22 @@ function contextFor(items, first, last) {
 
 /** Every non-overlapping occurrence of `phrase` among the page's text items. */
 export function findOccurrences(items, phrase) {
-  const needle = stripSpace(phrase);
+  const needle = normalizeText(phrase).replaceAll(DISCRETIONARY_HYPHEN, "");
   if (!needle) return [];
   const { haystack, map } = buildIndex(items);
   const found = [];
-  let position = haystack.indexOf(needle);
-  while (position !== -1) {
-    const chars = map.slice(position, position + needle.length);
+  const letters = [...needle];
+  const pattern = letters.map((letter, index) => {
+    if (letter === "-") return `[-${DISCRETIONARY_HYPHEN}]`;
+    const betweenLetters = /[A-Za-z]/u.test(letter) && /[A-Za-z]/u.test(letters[index + 1] ?? "");
+    return letter.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (betweenLetters ? `${DISCRETIONARY_HYPHEN}?` : "");
+  }).join("");
+  for (const match of haystack.matchAll(new RegExp(pattern, "gu"))) {
+    const chars = map.slice(match.index, match.index + match[0].length);
     const perItem = new Map();
-    for (const { item, offset } of chars) {
-      const span = perItem.get(item) || [offset, offset];
-      perItem.set(item, [Math.min(span[0], offset), Math.max(span[1], offset)]);
+    for (const { item, offset, end } of chars) {
+      const span = perItem.get(item) || [offset, end];
+      perItem.set(item, [Math.min(span[0], offset), Math.max(span[1], end)]);
     }
     const boxes = [...perItem.entries()]
       .sort((a, b) => a[0] - b[0])
@@ -119,17 +138,26 @@ export function findOccurrences(items, phrase) {
       if (line) line.push(box);
       else lines.push([box]);
     }
-    const rects = lines.map(union);
+    const rects = lines.flatMap((line) => {
+      const segments = [];
+      for (const box of line.sort((a, b) => a[0] - b[0])) {
+        const last = segments.at(-1);
+        const maxGap = 2.5 * (box[3] - box[1]) / 1.15;
+        if (last && box[0] - last[2] <= maxGap) segments[segments.length - 1] = union([last, box]);
+        else segments.push(box);
+      }
+      return segments;
+    });
     const bbox = union(rects);
     const itemIndexes = [...perItem.keys()];
     found.push({
       index: found.length + 1,
       rects,
+      lineCount: lines.length,
       bbox,
       center: [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2],
       context: contextFor(items, Math.min(...itemIndexes), Math.max(...itemIndexes)),
     });
-    position = haystack.indexOf(needle, position + needle.length);
   }
   return found;
 }
@@ -153,6 +181,7 @@ function distance(a, b) {
 
 /** Resolve one request to the occurrence(s) it means, or throw with candidates. */
 export function selectOccurrences(items, request) {
+  if ([...normalizeText(request.text)].length > 240) throw new Error("highlight exceeds 240 characters; select the shortest clause with the endpoint, result and qualifier");
   const label = `page ${request.page}: "${request.text}"`;
   let candidates = findOccurrences(items, request.text);
   if (candidates.length === 0) throw new Error(`passage not found on ${label}`);
@@ -193,12 +222,12 @@ export function selectOccurrences(items, request) {
     candidates = [candidates[n - 1]];
   }
 
-  if (request.all === true) return candidates;
-  if (candidates.length > 1) {
+  if (request.all !== true && candidates.length > 1) {
     throw new Error(
       `passage occurs ${candidates.length} times on ${label}; add occurrence, near, or region. Candidates: ${describe(candidates)}`,
     );
   }
+  if (candidates.some((match) => match.lineCount > 4)) throw new Error("highlight exceeds 4 lines; select the shortest clause with the endpoint, result and qualifier");
   return candidates;
 }
 
@@ -208,7 +237,10 @@ function rgb(value) {
 }
 
 function opacityOf(value) {
-  return Number.isFinite(value) ? Math.max(0.05, Math.min(1, value)) : DEFAULT_OPACITY;
+  const opacity = value === undefined ? DEFAULT_OPACITY : value;
+  const error = opacityError(opacity);
+  if (error) throw new Error(`${error}: opacity must be 0.15–0.40`);
+  return opacity;
 }
 
 // ---------------------------------------------------------------------------
@@ -236,7 +268,11 @@ function addHighlight(pdfLib, page, rects, color, opacity) {
 }
 
 async function run(sourcePath, outputPath, specPath) {
-  if (path.resolve(sourcePath) === path.resolve(outputPath)) throw new Error("OUTPUT must differ from SOURCE; originals stay untouched");
+  const sourceStat = fs.statSync(sourcePath);
+  const outputStat = fs.statSync(outputPath, { throwIfNoEntry: false });
+  if (outputStat && sourceStat.dev === outputStat.dev && sourceStat.ino === outputStat.ino) {
+    throw new Error("OUTPUT must differ from SOURCE; originals stay untouched");
+  }
   const spec = JSON.parse(fs.readFileSync(specPath, "utf8"));
   if (!Array.isArray(spec.highlights)) throw new Error("spec.highlights must be an array");
   const pdfLib = await import("pdf-lib");
@@ -250,7 +286,7 @@ async function run(sourcePath, outputPath, specPath) {
     if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > text.pageCount) {
       throw new Error(`invalid page: ${request.page}`);
     }
-    if (typeof request.text !== "string" || !stripSpace(request.text)) throw new Error("highlight text must be non-empty");
+    if (typeof request.text !== "string" || !normalizeText(request.text)) throw new Error("highlight text must be non-empty");
     const matches = selectOccurrences(text.pages[pageNumber - 1].items, { ...request, page: pageNumber });
     return { request, pageNumber, matches };
   });
@@ -264,7 +300,7 @@ async function run(sourcePath, outputPath, specPath) {
         page: pageNumber,
         text: request.text,
         occurrence: match.index,
-        lines: match.rects.length,
+        lines: match.lineCount,
         bbox: match.bbox.map((n) => Number(n.toFixed(2))),
       });
     }
@@ -352,6 +388,32 @@ function selfTest() {
   check("CJK passage matches without spaces", () => {
     const found = findOccurrences([item("中位 OS 达到 21.9 个月", 0, 200, 160)], "中位OS达到21.9个月");
     assert(found.length === 1, "expected CJK match");
+  });
+  check("line-end hyphen, ligatures and mathematical dashes match", () => {
+    const layout = [item("treat-", 20, 400, 35), item("ment eﬀect −0.8", 20, 388, 90)];
+    for (const phrase of ["treatment effect -0.8", "treat-ment effect –0.8"]) {
+      const [match] = findOccurrences(layout, phrase);
+      assert(match?.rects.length === 2, phrase);
+    }
+    assert(!findOccurrences([item("progression-free", 20, 400, 100)], "progressionfree").length, "in-line hyphen lost");
+  });
+  check("distant cells get separate quads on the same line", () => {
+    const [match] = findOccurrences([item("ORR", 20, 400, 25), item("30%", 300, 400, 25)], "ORR 30%");
+    assert(match.rects.length === 2 && match.lineCount === 1, "highlight crosses the gap");
+  });
+  check("zero text height uses the font transform", () => {
+    const [match] = findOccurrences([{ ...item("ORR", 20, 400, 21, 0), transform: [7, 0, 0, 7, 20, 400] }], "ORR");
+    assert(Math.abs(match.bbox[3] - match.bbox[1] - 8.05) < 0.001, "expected 7 pt font");
+  });
+  check("long text and excessive line count fail", () => {
+    const long = "A".repeat(241);
+    expectThrow(() => selectOccurrences([item(long, 20, 400, 300)], { page: 1, text: long }), /240/);
+    const lines = Array.from({ length: 5 }, (_, i) => item(String(i), 20, 400 - i * 14, 5));
+    expectThrow(() => selectOccurrences(lines, { page: 1, text: "01234" }), /4 lines/);
+  });
+  check("invalid opacity fails", () => {
+    expectThrow(() => opacityOf(0.46), /opaque_highlight/);
+    expectThrow(() => opacityOf(0.41), /invalid_opacity/);
   });
   check("missing passage fails", () => {
     expectThrow(() => selectOccurrences(table, { page: 1, text: "HR 0.62" }), /not found/);

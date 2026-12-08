@@ -38,7 +38,7 @@ function standardFontDataPath() {
 }
 
 export async function readAnnotations(pdfPath) {
-  const { PDFDocument, PDFName, PDFNumber, PDFArray } = await loadPdfLib();
+  const { PDFDocument, PDFName, PDFNumber, PDFArray, PDFStream, decodePDFRawStream } = await loadPdfLib();
   const bytes = fs.readFileSync(pdfPath);
   const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: false });
   const pages = [];
@@ -51,18 +51,40 @@ export async function readAnnotations(pdfPath) {
       for (let i = 0; i < annots.size(); i += 1) {
         const ref = annots.get(i);
         const annot = page.doc.context.lookup(ref);
-        const subtype = annot?.get(PDFName.of("Subtype"))?.decodeText?.() || "";
-        const rect = annot?.get(PDFName.of("Rect"));
-        const quad = annot?.get(PDFName.of("QuadPoints"));
-        const rectValues = rect ? Array.from({ length: rect.size() }, (_, n) => rect.get(n).asNumber()) : [];
-        const quadValues = quad ? Array.from({ length: quad.size() }, (_, n) => quad.get(n).asNumber()) : [];
-        const contents = annot?.get(PDFName.of("Contents"))?.decodeText?.() || "";
-        const title = annot?.get(PDFName.of("T"))?.decodeText?.() || "";
-        items.push({ subtype, rect: rectValues, quadPoints: quadValues, contents, title });
+        const get = (key) => page.doc.context.lookup(annot?.get(PDFName.of(key)));
+        const subtype = get("Subtype")?.decodeText?.() || "";
+        const numbers = (key) => {
+          const array = get(key);
+          if (!(array instanceof PDFArray)) return [];
+          return Array.from({ length: array.size() }, (_, n) => array.lookupMaybe(n, PDFNumber)?.asNumber());
+        };
+        items.push({
+          subtype,
+          rect: numbers("Rect"),
+          quadPoints: numbers("QuadPoints"),
+          hasComment: ["Contents", "T", "Subj"].some((key) => get(key)?.decodeText?.()),
+          hasPopup: Boolean(get("Popup")),
+          opacity: get("CA")?.asNumber?.(),
+          navigation: ["Link", "Widget"].includes(subtype) ? annot.toString() : undefined,
+        });
         if (subtype === "Highlight") total += 1;
       }
     }
-    pages.push({ page: index + 1, width: page.getWidth(), height: page.getHeight(), annotations: items });
+    const contents = page.node.Contents();
+    const streams = contents instanceof PDFArray
+      ? Array.from({ length: contents.size() }, (_, i) => contents.lookup(i, PDFStream))
+      : contents ? [contents] : [];
+    const contentHash = crypto.createHash("sha256");
+    for (const stream of streams) contentHash.update(decodePDFRawStream(stream).decode());
+    const { x, y, width, height } = page.getMediaBox();
+    pages.push({
+      page: index + 1,
+      bounds: [x, y, x + width, y + height],
+      cropBox: Object.values(page.getCropBox()),
+      rotation: page.getRotation().angle,
+      contentHash: contentHash.digest("hex"),
+      annotations: items,
+    });
   }
   return { pageCount: pages.length, highlights: total, pages };
 }
@@ -86,6 +108,7 @@ export async function extractTextItems(pdfPath) {
       transform: [...item.transform],
       width: item.width,
       height: item.height,
+      hasEOL: item.hasEOL,
       x: item.transform[4],
       y: item.transform[5],
     }));
@@ -99,6 +122,7 @@ export function sha256(filePath) {
   return crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
 }
 
-export function resolvePdfPath(input) {
-  return path.resolve(input);
+export function opacityError(value) {
+  if (value === undefined || value > 0.45) return "opaque_highlight";
+  if (!Number.isFinite(value) || value < 0.15 || value > 0.40) return "invalid_opacity";
 }

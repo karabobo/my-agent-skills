@@ -24,6 +24,7 @@ Install the local Node dependencies (`pdf-lib` and `pdfjs-dist`) once in this sk
 cd <selective-literature-highlight-skill-dir>
 npm install
 node scripts/highlight_pdf.mjs --self-test
+node scripts/check_pdf_highlights.mjs --self-test
 ```
 
 ### Workflow
@@ -31,8 +32,14 @@ node scripts/highlight_pdf.mjs --self-test
 1. **Verify first.** Match visible PDF title, first author, year, DOI, and article-versus-supplement/version to the citation. Locate the exact result sentence, definition, table cell, figure, or qualifying footnote that addresses the proposition. Record PDF page (1-based), printed page when different, and a short excerpt. If document identity or support is uncertain, record the reason and leave the PDF unhighlighted.
 2. **Key.** Choose the shortest span that lets a reader verify the proposition: typically one result sentence or specific table cells plus any meaning-changing qualifier. Bare numbers without population, denominator, endpoint, or time point are incomplete.
 3. **Concise and restrained.** Place a small number of short, editable native PDF `Highlight` annotations per claim. Never paint whole paragraphs, whole tables, or opaque rectangles, and never mark every occurrence of a number across a page. Keep the original PDF untouched. For scanned pages without a text layer, confirm visible words before placing coordinate-based annotations.
-4. **Visible.** Use a legible, low-opacity highlight (default `[1, 0.85, 0.2]` muted gold at `0.3` opacity, adjusted to any user sample) that never obscures text or table rules.
+4. **Visible.** Use a legible, low-opacity highlight (default `[1, 0.85, 0.2]` muted gold at `0.28` opacity) that never obscures text or table rules.
 5. **Check and visually accept.** Run the structural checker and then reopen/render every annotated page at reading size to complete both the semantic and position acceptance passes in [evidence-review.md](../medical-reference-workflow/references/evidence-review.md#two-acceptance-passes). Record `claim_id`, exact claim, work ID, source file/version and SHA-256, PDF/printed page, excerpt/location, `claim_verdict`, `coverage_state`, annotation count, highlighted-copy path, and caveats.
+
+### 精选取词
+
+- 长复合句只标所引终点、对应统计值或区间，以及会改变结论的限定条件。可分成一到两个短段，跳过其他终点。
+- 表格只框目标数值格、带分母的行指标和必要的组别列头。底注改变解释时，再单独框底注中的限定短句。
+- 同一文献的多条论断按 `work_id` 和原文版本合并。复用同一证据位置的高亮 ID，去重后用单个 `SPEC.json` 从原件一次生成。
 
 ### Generating and Checking Highlights (scripts)
 
@@ -53,7 +60,7 @@ node scripts/highlight_pdf.mjs SOURCE.pdf OUTPUT.pdf SPEC.json
       "text": "12/40 (30%)",
       "near": "Arm A",
       "color": [1, 0.85, 0.2],
-      "opacity": 0.3
+      "opacity": 0.28
     }
   ]
 }
@@ -66,10 +73,12 @@ Disambiguation rules (enforced by `highlight_pdf.mjs` — if `text` appears more
 - `occurrence`: 1-based index among remaining matches in content stream order.
 - `all`: `true` only when every remaining match on the page is intentionally meant to be marked (rare).
 
+Matching normalizes compatibility ligatures and dash variants and supports retaining or omitting a line-end word hyphen. If an exact passage still fails to match, inspect the extracted text and use a shorter clause retaining the endpoint, statistics and qualifier. A request may cover up to 240 normalized non-whitespace characters and four lines. Distant text on the same row is marked with separate quads.
+
 After generating `OUTPUT.pdf`, run the structural checker with `--expected-count` matching the ledger:
 
 ```bash
 node scripts/check_pdf_highlights.mjs SOURCE.pdf OUTPUT.pdf --expected-count <N>
 ```
 
-When PyMuPDF (`fitz`) is available in Python, `python3 scripts/check_pdf_highlights.py SOURCE.pdf OUTPUT.pdf --expected-count <N>` (optionally `--render`) can be run as an extra cross-check. Technical checks verify annotation type, empty comment metadata (`color_only`), bounding boxes, and page integrity; they never replace semantic and visual acceptance.
+When PyMuPDF (`fitz`) is available in Python, `python3 scripts/check_pdf_highlights.py SOURCE.pdf OUTPUT.pdf --expected-count <N>` (optionally `--render`) can be run as an extra cross-check. Both checks enforce opacity from 0.15 to 0.40, at most 10 highlights and 12% total quad area per page, and at most 30% overlap relative to the smaller quad. The Node checker also compares the original Link/Widget annotations, decoded page content, media/crop boxes and rotation. Complete the semantic and visual checks after structural validation.

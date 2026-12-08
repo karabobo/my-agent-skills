@@ -37,7 +37,7 @@ class HighlightChecks(unittest.TestCase):
             if highlight:
                 annot = page.add_highlight_annot(page.search_for("12 of 40"))
                 annot.set_info(content="", title="", subject="")
-                annot.update()
+                annot.update(opacity=0.28)
             if mutate:
                 mutate(doc, page, annot)
             doc.save(self.output)
@@ -97,6 +97,30 @@ class HighlightChecks(unittest.TestCase):
     def test_out_of_page_quad(self):
         self.produce(lambda d, p, a: p.add_highlight_annot(fitz.Rect(-20, 60, 20, 75)))
         self.assert_error("quad_outside_page", self.check(expected=2))
+
+    def test_opacity_limits(self):
+        for value, code in ((0.14, "invalid_opacity"), (0.41, "invalid_opacity"), (0.46, "opaque_highlight")):
+            with self.subTest(value=value):
+                self.produce(lambda d, p, a: a.update(opacity=value))
+                self.assert_error(code)
+        for value in (0.15, 0.40):
+            with self.subTest(value=value):
+                self.produce(lambda d, p, a: a.update(opacity=value))
+                self.assertTrue(self.check()["passed"])
+
+    def test_overlapping_highlights(self):
+        def mutate(doc, page, annot):
+            other = page.add_highlight_annot(page.search_for("12 of 40"))
+            other.update(opacity=0.28)
+        self.produce(mutate)
+        self.assert_error("overlapping_highlights", self.check(expected=2))
+
+    def test_excessive_page_area(self):
+        def mutate(doc, page, annot):
+            big = page.add_highlight_annot(fitz.Rect(20, 100, 380, 200))
+            big.update(opacity=0.28)
+        self.produce(mutate)
+        self.assert_error("excessive_highlight_density", self.check(expected=2))
 
     def test_wrong_expected_count(self):
         self.produce()

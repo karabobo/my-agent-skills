@@ -15,6 +15,10 @@ from pathlib import Path
 import fitz
 
 
+def rect_area(rect):
+    return rect.width * rect.height
+
+
 def check_pdf(source, output, expected_count=None, render=False):
     errors = []
     pages = []
@@ -42,6 +46,9 @@ def check_pdf(source, output, expected_count=None, render=False):
                     if (a.width, a.height, a.samples) != (b.width, b.height, b.samples):
                         errors.append(label + ":render_diff_requires_review")
             count = 0
+            quads = []
+            # Annotation coordinates are unrotated.
+            bounds = page.rect * page.derotation_matrix
             # annot_xrefs also exposes standalone Popup objects excluded by annots().
             for _, kind, _ in page.annot_xrefs():
                 if kind == fitz.PDF_ANNOT_POPUP:
@@ -55,12 +62,16 @@ def check_pdf(source, output, expected_count=None, render=False):
                     errors.append(label + ":comment_metadata")
                 if annot.has_popup:
                     errors.append(label + ":popup")
+                kind, value = after.xref_get_key(annot.xref, "CA")
+                opacity = float(value) if kind in ("int", "float") else 1.0
+                if opacity > 0.45:
+                    errors.append(label + ":opaque_highlight")
+                elif not 0.15 <= opacity <= 0.40:
+                    errors.append(label + ":invalid_opacity")
                 vertices = annot.vertices or []
                 if not vertices or len(vertices) % 4:
                     errors.append(label + ":invalid_quads")
                     continue
-                # Annotation coordinates are unrotated; do not reject valid rotated pages.
-                bounds = page.rect * page.derotation_matrix
                 for start in range(0, len(vertices), 4):
                     points = vertices[start:start + 4]
                     if not all(math.isfinite(value) for point in points for value in point):
@@ -71,6 +82,17 @@ def check_pdf(source, output, expected_count=None, render=False):
                         errors.append(label + ":invalid_quads")
                     elif not (bounds + (-0.5, -0.5, 0.5, 0.5)).contains(quad.rect):
                         errors.append(label + ":quad_outside_page")
+                    else:
+                        quads.append(quad.rect)
+            for index, box in enumerate(quads):
+                if any(
+                    rect_area(box & other) > 0.30 * min(rect_area(box), rect_area(other))
+                    for other in quads[:index]
+                ):
+                    errors.append(label + ":overlapping_highlights")
+                    break
+            if count > 10 or sum(rect_area(box & bounds) for box in quads) > 0.12 * rect_area(bounds):
+                errors.append(label + ":excessive_highlight_density")
             total += count
             if count:
                 pages.append({"page": index + 1, "highlights": count})
