@@ -19,19 +19,42 @@ Apply this three-tier order whenever a user or client supplies a reference deck 
 
 ## 2. Builder-first production
 
-Start from `scripts/build_deck.py` and `assets/layouts.json` rather than raw library defaults:
+Start from `scripts/build_deck.py`, `assets/layouts.json`, and `assets/blueprint.schema.json` rather than raw library defaults:
 
 ```bash
 # Materialize a compliant 4-slide starter skeleton (cover / divider / evidence / summary)
 python3 scripts/build_deck.py --starter starter.pptx
 
-# Or build directly from a JSON slide blueprint
+# Or build directly from a JSON slide blueprint (supports text, native tables, and aspect-fit images)
 python3 scripts/build_deck.py --spec blueprint.json --output deck.pptx
 ```
 
+Minimal `blueprint.json` example (validated pre-flight and written atomically; see `assets/blueprint.schema.json`):
+
+```json
+{
+  "title": "Synthetic Trial Readout",
+  "slides": [
+    {
+      "layout": "evidence",
+      "title": "联合方案 A 将一线中位 PFS 延长至 12.0 个月",
+      "evidence": {"table": {"headers": ["终点", "联合组 (n=150)", "对照组 (n=150)"], "rows": [["mPFS", "12.0 个月^1", "6.5 个月^1"]]}},
+      "callout": ["HR 0.45 [95% CI 0.34–0.59]，P < 0.0001^1。"],
+      "meaning": "对一线晚期患者而言，进展或死亡风险下降 55%^1。",
+      "refs": ["1. Author A, et al. Phase 3 trial. Example Clin J. 2025;42(1):10-22."]
+    }
+  ]
+}
+```
+
+**Hybrid workflow for complex native charts / vector diagrams:**
+1. Generate the deck (text, native tables, images, reference boxes, 3-part notes) with `build_deck.py`.
+2. Open the output `.pptx` in `python-pptx` to insert native `Chart` objects (KM / forest / bar) or custom vector connectors.
+3. Run `python3 scripts/pptx_text_audit.py deck.pptx --fix --in-place` to stamp `lang="zh-CN"`/`"en-US"`, `<a:endParaRPr>`, and whole-point ladder sizes onto every chart run `python-pptx` created.
+
 Shared 16:9 zone budget (`assets/layouts.json`):
-- **Title zone:** `0–14%` (`24 pt` bold default, `20–32 pt` band; never `< 20 pt`).
-- **Evidence & triad callout zone:** `16–75%` (`14 pt` body/labels, one visual centre).
+- **Title zone:** `3–15.5%` (`24 pt` bold default, `20–32 pt` band; never `< 20 pt`; `<= 20` CJK chars or `<= 15` English words).
+- **Evidence & triad callout zone:** `16.5–75%` (`14 pt` body/labels, native `table`, or aspect-fit `image` + `8 pt` credit; one visual centre).
 - **Clinical meaning zone:** `77–85%` (`14 pt` bold one-sentence clinical translation).
 - **Bottom-left reference zone:** `86–95%` (`8 pt` single text box, `7 pt` floor).
 - **Safe margin:** `5%` on all four sides.
@@ -88,6 +111,6 @@ Run both scripts before delivery:
 # 1. Text hygiene + house-rules linter (must report ok=true)
 python3 scripts/pptx_text_audit.py deck.pptx --json
 
-# 2. Geometry bounds, text-box overlap, PDF font fallback & text-clipping reconciliation
-python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --json
+# 2. Geometry bounds, textfit overflow, PDF font fallback & text-clipping reconciliation
+python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --require-render --json
 ```

@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Medical PPTX Deck Blueprint",
+  "description": "Input contract for scripts/build_deck.py --spec blueprint.json --output deck.pptx",
+  "type": "object",
+  "required": ["slides"],
+  "additionalProperties": false,
+  "properties": {
+    "title": {"type": "string", "description": "Presentation metadata title"},
+    "allow_long_titles": {"type": "boolean", "default": false},
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["layout", "title"],
+        "properties": {
+          "layout": {
+            "type": "string",
+            "enum": ["cover", "divider", "evidence", "evidence_full", "summary"]
+          },
+          "title": {
+            "type": "string",
+            "description": "Action title: <=20 CJK characters or <=15 English words unless allow_long_titles is set"
+          },
+          "title_size_pt": {"type": "integer", "enum": [20, 24, 28, 32]},
+          "subtitle": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+          "brand_corner": {"type": "string"},
+          "chapter_num": {"type": "string"},
+          "evidence": {"$ref": "#/$defs/zoneContent"},
+          "evidence_size_pt": {"$ref": "#/$defs/ladderSize"},
+          "callout": {"$ref": "#/$defs/zoneContent"},
+          "callout_size_pt": {"$ref": "#/$defs/ladderSize"},
+          "meaning": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+          "meaning_size_pt": {"$ref": "#/$defs/ladderSize"},
+          "takeaways": {"type": "array", "items": {"type": "string"}, "maxItems": 4},
+          "outlook": {"type": "string"},
+          "refs": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "NLM short references rendered into a single bottom-left 8pt (or 7pt) text box without DOIs or URLs"
+          },
+          "refs_size_pt": {"type": "integer", "enum": [7, 8]},
+          "notes": {
+            "oneOf": [
+              {"type": "string"},
+              {"type": "array", "items": {"type": "string"}},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "talking_points": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+                  "boundaries": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+                  "anticipated_qa": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+                  "source_locators": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ladderSize": {
+      "type": "integer",
+      "enum": [7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32]
+    },
+    "zoneContent": {
+      "oneOf": [
+        {"type": "string"},
+        {"type": "array", "items": {"type": "string"}},
+        {
+          "type": "object",
+          "required": ["table"],
+          "additionalProperties": false,
+          "properties": {
+            "table": {
+              "type": "object",
+              "required": ["headers", "rows"],
+              "additionalProperties": false,
+              "properties": {
+                "headers": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+                "rows": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {"type": "array", "items": {"type": "string"}}
+                },
+                "col_weights": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}},
+                "size_pt": {"type": "integer", "enum": [8, 9, 10, 11, 12, 14]}
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["image"],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "object",
+              "required": ["path"],
+              "additionalProperties": false,
+              "properties": {
+                "path": {"type": "string", "description": "Path to a PNG, JPEG, or GIF image"},
+                "credit": {
+                  "type": "string",
+                  "description": "Optional source credit rendered below the image, e.g. 'Adapted from Author A et al., 2024^1'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

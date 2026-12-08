@@ -12,8 +12,8 @@
 
 1. Run the house-rules and text-hygiene linter:
    `python3 scripts/pptx_text_audit.py deck.pptx --json` (must return `"ok": true`).
-2. Run geometry, font-fallback, PDF text-clipping reconciliation, and slide rasterization QA:
-   `python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --json` (must return `"ok": true`).
+2. Run geometry, textfit-overflow, font-fallback, PDF text-clipping reconciliation, and slide rasterization QA:
+   `python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --require-render --json` (must return `"ok": true`).
 3. Inspect every rendered slide image at full size; use a montage only for cross-slide flow and palette consistency.
 4. Confirm speaker notes follow the 3-part recipe (`【口播要点】` / `【证据边界与局限】` / `【原始出处定位】`) and any template-driven deviations are listed.
 5. Re-run both QA scripts and recheck any slide modified after the last render.

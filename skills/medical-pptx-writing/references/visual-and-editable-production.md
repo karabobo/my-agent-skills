@@ -133,7 +133,7 @@ unzip -p deck.pptx 'ppt/slides/slide*.xml' | grep -o 'noGrp="1"' | wc -l
   ```bash
   python3 scripts/pptx_text_audit.py deck.pptx --json      # audit only
   python3 scripts/pptx_text_audit.py deck.pptx --fix --output deck.fixed.pptx
-  python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --json
+  python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --require-render --json
   ```
 
   A clean report is `missing_lang=0 wrong_lang=0 err_flags=0 non_integer_sizes=0`. The audit covers slides, notes, layouts and masters, and the repaired file must still open in PowerPoint (check by rendering one page).

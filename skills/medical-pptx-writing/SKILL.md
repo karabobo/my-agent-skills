@@ -23,14 +23,14 @@ Load only the reference needed for the current step; never rely on memory when a
 | Step / Need | Authoritative Reference / Script |
 |---|---|
 | Layout rules, template precedence, speaker notes, figure credits | [references/house-rules.md](references/house-rules.md) |
-| Starter `.pptx` or JSON-blueprint `.pptx` generation | `python3 scripts/build_deck.py --starter starter.pptx` or `--spec blueprint.json --output deck.pptx` (`assets/layouts.json`) |
+| Starter `.pptx` or JSON-blueprint `.pptx` generation | `python3 scripts/build_deck.py --starter starter.pptx` or `--spec blueprint.json --output deck.pptx` (`assets/layouts.json`, `assets/blueprint.schema.json`) |
 | 13 page skeletons, MBB action titles, numeric triads | [references/page-kit.md](references/page-kit.md) |
 | Evidence hierarchy, claim ledger, banned wording & design-label substitutions | [references/evidence-and-claims.md](references/evidence-and-claims.md) |
 | Causal chapter chain, narrative modes & blueprint schema | [references/storyline-and-blueprint.md](references/storyline-and-blueprint.md), [references/authoring-style-dna.md](references/authoring-style-dna.md) |
 | Drug/INN naming, abbreviations, unit spacing, *P* / CI notation | [references/terminology.md](references/terminology.md) |
 | Native charts, mechanism vectors, `python-pptx` / OOXML patterns | [references/visual-and-editable-production.md](references/visual-and-editable-production.md) |
 | House-rules linter (lang, whole-pt sizes, `noGrp`, CI, superscripts, banned copy, refs) | `python3 scripts/pptx_text_audit.py deck.pptx --json` |
-| Geometry bounds, overlap, PDF font fallback & clipped-text QA | `python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --json` ([references/delivery-and-qa.md](references/delivery-and-qa.md)) |
+| Geometry bounds, textfit overflow, PDF font fallback & clipped-text QA | `python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --require-render --json` ([references/delivery-and-qa.md](references/delivery-and-qa.md)) |
 
 When Codex `presentations` / `pdf` companion skills are installed, follow them alongside these scripts; on other runtimes use `scripts/build_deck.py` (or `python-pptx`), LibreOffice `soffice --headless --convert-to pdf`, and `scripts/pptx_render_qa.py`.
 
@@ -49,7 +49,7 @@ When Codex `presentations` / `pdf` companion skills are installed, follow them a
 
 ## Page recipes
 
-Pick the page type from [references/page-kit.md](references/page-kit.md) and zone coordinates from `assets/layouts.json` (`0–14%` title, `16–75%` evidence/callout, `77–85%` clinical meaning, `86–95%` reference box, `5%` safe margin; one visual centre per page).
+Pick the page type from [references/page-kit.md](references/page-kit.md) and zone coordinates from `assets/layouts.json` (`3–15.5%` title, `16.5–75%` evidence/callout, `77–85%` clinical meaning, `86–95%` reference box, `5%` safe margin; one visual centre per page).
 
 **Title rules.** Every evidence-page title is a complete sentence stating the conclusion (subject + verb + result + key number), in active voice, at most two lines (`15 words` in English, `20 characters` in Chinese). Cover, section-divider (question), and mechanism titles follow the length and voice rules without forcing a number. Reading the titles alone in sequence must reproduce the whole argument. When a title does not fit, split the slide; never shrink the font, compress leading, or truncate the claim.
 
@@ -62,12 +62,12 @@ Pick the page type from [references/page-kit.md](references/page-kit.md) and zon
 5. **Create slide blueprint:** one job per slide; write and stress-test all titles consecutively before layout; mirror directory and summary without adding new evidence in the summary.
 6. **Write medical copy & 3-part speaker notes:** conclusion -> number triad -> clinical meaning; express evidence tier via design labels (`探索性分析中`, `事后分析显示`), following [references/terminology.md](references/terminology.md).
 7. **Set visual system:** lock palette, treatment-arm colors, hierarchy, and master/layout mapping before building slides.
-8. **Build editable vector-first PPTX:** start from `scripts/build_deck.py` (`--starter` or `--spec`), using native shapes/charts/tables first, SVG second, and de-identified/attributed raster only when unavoidable ([references/visual-and-editable-production.md](references/visual-and-editable-production.md)).
+8. **Build editable vector-first PPTX:** start from `scripts/build_deck.py` (`--starter` or `--spec`, which supports text, native editable `table`s, and aspect-fit `image`s with `Adapted from` credits); when adding complex native charts via `python-pptx`, run `pptx_text_audit.py --fix --in-place` afterward to stamp chart `lang` and ladder sizes ([references/visual-and-editable-production.md](references/visual-and-editable-production.md)).
 9. **Audit text & house rules:** run `python3 scripts/pptx_text_audit.py deck.pptx --json` and resolve every error before rendering.
-10. **Render & verify visually:** run `python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --json` and inspect every rendered slide at full size ([references/delivery-and-qa.md](references/delivery-and-qa.md)).
+10. **Render & verify visually:** run `python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --require-render --json` and inspect every rendered slide at full size ([references/delivery-and-qa.md](references/delivery-and-qa.md)).
 
 ## Stage gates & Deliverables
 
-Do not pass a gate with an unresolved defect: **(1) Evidence gate** (every claim sourced) -> **(2) Storyline gate** (causal chain & handoffs intact) -> **(3) Blueprint gate** (titles alone tell the story) -> **(4) Medical & terminology gate** (copy matches evidence strength; zero banned phrases) -> **(5) Editability & linter gate** (`pptx_text_audit.py` reports `ok=true`) -> **(6) Visual & render gate** (`pptx_render_qa.py` reports `ok=true` and full-size slide inspection passes).
+Do not pass a gate with an unresolved defect: **(1) Evidence gate** (every claim sourced) -> **(2) Storyline gate** (causal chain & handoffs intact) -> **(3) Blueprint gate** (titles alone tell the story) -> **(4) Medical & terminology gate** (copy matches evidence strength; zero banned phrases) -> **(5) Editability & linter gate** (`pptx_text_audit.py` reports `ok=true`) -> **(6) Visual & render gate** (`pptx_render_qa.py --require-render` reports `ok=true` and full-size slide inspection passes).
 
 Deliver as scoped: editable `.pptx`, rendered `.pdf`, source manifest, claim ledger, storyline/blueprint, data cutoff/version note, template-deviation note (if any), and list of any intentionally rasterized assets.

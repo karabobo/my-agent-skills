@@ -12,6 +12,8 @@
     "allowed_sizes_pt": [7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32],
     "title_default_pt": 24,
     "title_band_pt": [20, 32],
+    "title_max_zh_chars": 20,
+    "title_max_en_words": 15,
     "body_default_pt": 14,
     "meaning_default_pt": 14,
     "refs_default_pt": 8,
@@ -22,6 +24,7 @@
     "dark_anchor": "1E293B",
     "muted_grey": "64748B",
     "surface_grey": "F1F5F9",
+    "border_grey": "CBD5E1",
     "warning": "B45309",
     "background": "FFFFFF"
   },
@@ -42,31 +45,31 @@
       }
     },
     "evidence": {
-      "description": "Standard evidence page: 0-12% title, 12-76% evidence + triad callout, 76-86% clinical meaning, 86-95% single NLM reference box",
+      "description": "Standard evidence page: 3-15.5% title (fits up to 2 lines at 24pt), 16.5-75% evidence + triad callout, 77-85% clinical meaning, 86-95% single NLM reference box",
       "zones": {
-        "title":        {"x": [0.05, 0.95], "y": [0.04, 0.14], "size_pt": 24, "bold": true,  "color": "1E293B", "ph_type": "title"},
-        "evidence":     {"x": [0.05, 0.62], "y": [0.16, 0.75], "size_pt": 14, "bold": false, "color": "1E293B"},
-        "callout":      {"x": [0.65, 0.95], "y": [0.16, 0.75], "size_pt": 14, "bold": false, "color": "0F4C81"},
-        "meaning":      {"x": [0.05, 0.95], "y": [0.77, 0.85], "size_pt": 14, "bold": true,  "color": "0F4C81"},
-        "refs":         {"x": [0.05, 0.95], "y": [0.86, 0.95], "size_pt": 8,  "bold": false, "color": "64748B"}
+        "title":        {"x": [0.05, 0.95], "y": [0.03, 0.155], "size_pt": 24, "bold": true,  "color": "1E293B", "ph_type": "title"},
+        "evidence":     {"x": [0.05, 0.62], "y": [0.165, 0.75], "size_pt": 14, "bold": false, "color": "1E293B"},
+        "callout":      {"x": [0.65, 0.95], "y": [0.165, 0.75], "size_pt": 14, "bold": false, "color": "0F4C81"},
+        "meaning":      {"x": [0.05, 0.95], "y": [0.77, 0.85],  "size_pt": 14, "bold": true,  "color": "0F4C81"},
+        "refs":         {"x": [0.05, 0.95], "y": [0.86, 0.95],  "size_pt": 8,  "bold": false, "color": "64748B"}
       }
     },
     "evidence_full": {
       "description": "Full-width single-figure/table/forest-plot evidence page",
       "zones": {
-        "title":        {"x": [0.05, 0.95], "y": [0.04, 0.14], "size_pt": 24, "bold": true,  "color": "1E293B", "ph_type": "title"},
-        "evidence":     {"x": [0.05, 0.95], "y": [0.16, 0.75], "size_pt": 14, "bold": false, "color": "1E293B"},
-        "meaning":      {"x": [0.05, 0.95], "y": [0.77, 0.85], "size_pt": 14, "bold": true,  "color": "0F4C81"},
-        "refs":         {"x": [0.05, 0.95], "y": [0.86, 0.95], "size_pt": 8,  "bold": false, "color": "64748B"}
+        "title":        {"x": [0.05, 0.95], "y": [0.03, 0.155], "size_pt": 24, "bold": true,  "color": "1E293B", "ph_type": "title"},
+        "evidence":     {"x": [0.05, 0.95], "y": [0.165, 0.75], "size_pt": 14, "bold": false, "color": "1E293B"},
+        "meaning":      {"x": [0.05, 0.95], "y": [0.77, 0.85],  "size_pt": 14, "bold": true,  "color": "0F4C81"},
+        "refs":         {"x": [0.05, 0.95], "y": [0.86, 0.95],  "size_pt": 8,  "bold": false, "color": "64748B"}
       }
     },
     "summary": {
       "description": "Closing summary page: three takeaways + one outlook, no new evidence",
       "zones": {
-        "title":        {"x": [0.05, 0.95], "y": [0.04, 0.14], "size_pt": 24, "bold": true,  "color": "1E293B", "ph_type": "title"},
-        "takeaways":    {"x": [0.05, 0.95], "y": [0.18, 0.76], "size_pt": 16, "bold": false, "color": "1E293B"},
-        "outlook":      {"x": [0.05, 0.95], "y": [0.78, 0.86], "size_pt": 14, "bold": true,  "color": "0F4C81"},
-        "refs":         {"x": [0.05, 0.95], "y": [0.87, 0.95], "size_pt": 8,  "bold": false, "color": "64748B"}
+        "title":        {"x": [0.05, 0.95], "y": [0.03, 0.155], "size_pt": 24, "bold": true,  "color": "1E293B", "ph_type": "title"},
+        "takeaways":    {"x": [0.05, 0.95], "y": [0.18, 0.76],  "size_pt": 16, "bold": false, "color": "1E293B"},
+        "outlook":      {"x": [0.05, 0.95], "y": [0.78, 0.855], "size_pt": 14, "bold": true,  "color": "0F4C81"},
+        "refs":         {"x": [0.05, 0.95], "y": [0.86, 0.95],  "size_pt": 8,  "bold": false, "color": "64748B"}
       }
     }
   }
