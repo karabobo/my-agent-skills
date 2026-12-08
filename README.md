@@ -164,7 +164,7 @@ anything that would silently break a skill:
 ### Tests
 
 ```bash
-cd mycodex_skills && python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -v
 ```
 
 Run from the repository root — `unittest discover` refuses a relative start
