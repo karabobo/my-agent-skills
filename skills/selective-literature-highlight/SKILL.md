@@ -35,11 +35,11 @@ node scripts/check_pdf_highlights.mjs --self-test
 4. **Visible.** Use a legible, low-opacity highlight (default `[1, 0.85, 0.2]` muted gold at `0.28` opacity) that never obscures text or table rules.
 5. **Check and visually accept.** Run the structural checker and then reopen/render every annotated page at reading size to complete both the semantic and position acceptance passes in [evidence-review.md](../medical-reference-workflow/references/evidence-review.md#two-acceptance-passes). Record `claim_id`, exact claim, work ID, source file/version and SHA-256, PDF/printed page, excerpt/location, `claim_verdict`, `coverage_state`, annotation count, highlighted-copy path, and caveats.
 
-### 精选取词
+### Span-Selection Rules
 
-- 长复合句只标所引终点、对应统计值或区间，以及会改变结论的限定条件。可分成一到两个短段，跳过其他终点。
-- 表格只框目标数值格、带分母的行指标和必要的组别列头。底注改变解释时，再单独框底注中的限定短句。
-- 同一文献的多条论断按 `work_id` 和原文版本合并。复用同一证据位置的高亮 ID，去重后用单个 `SPEC.json` 从原件一次生成。
+- **Long compound sentences:** highlight only the cited endpoint, its corresponding statistic/interval, and any qualifier that changes the conclusion. Split into one or two short spans when needed and skip unrelated sibling endpoints in the same sentence.
+- **Tables (3-box rule):** mark only the target value cell, the row label (with denominator), and the arm/column header when needed for context; never highlight an entire row or table. Add a separate short highlight on a table footnote only when that footnote changes interpretation.
+- **One merged pass per source PDF:** when one paper supports multiple slide claims, group requests by `work_id` and file version, share a single highlight ID for reused passages, deduplicate overlapping spans, and run `highlight_pdf.mjs` once from the untouched original with a single `SPEC.json`.
 
 ### Generating and Checking Highlights (scripts)
 

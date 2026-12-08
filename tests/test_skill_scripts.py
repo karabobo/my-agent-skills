@@ -24,8 +24,13 @@ SCIHUB_SCRIPT = os.path.join(ROOT, "skills", "literature-source-archive", "scrip
 ABLESCI_SCRIPT = os.path.join(ROOT, "skills", "ablesci-literature-assist", "scripts", "ablesci_batch.mjs")
 ABLESCI_SKILL_DIR = os.path.dirname(os.path.dirname(ABLESCI_SCRIPT))
 HIGHLIGHT_SCRIPT = os.path.join(ROOT, "skills", "selective-literature-highlight", "scripts", "highlight_pdf.mjs")
+CHECK_HIGHLIGHT_SCRIPT = os.path.join(ROOT, "skills", "selective-literature-highlight", "scripts", "check_pdf_highlights.mjs")
+PDF_ANNOTATIONS_SCRIPT = os.path.join(ROOT, "skills", "selective-literature-highlight", "scripts", "pdf_annotations.mjs")
+HIGHLIGHT_SKILL_DIR = os.path.dirname(os.path.dirname(HIGHLIGHT_SCRIPT))
 
 NODE = shutil.which("node")
+JSC = "/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc"
+HAS_JSC = os.path.isfile(JSC) and os.access(JSC, os.X_OK)
 
 
 def run_node(script: str, *args: str, timeout: int = 120) -> subprocess.CompletedProcess:
@@ -84,16 +89,49 @@ class TestAbleSciBatch(unittest.TestCase):
 @unittest.skipIf(NODE is None, "node is not installed")
 class TestHighlightPdf(unittest.TestCase):
     def test_script_exists_and_parses(self):
-        self.assertTrue(os.path.isfile(HIGHLIGHT_SCRIPT))
-        result = subprocess.run([NODE, "--check", HIGHLIGHT_SCRIPT], capture_output=True, text=True, timeout=60)
-        self.assertEqual(result.returncode, 0, result.stderr)
+        for script in (HIGHLIGHT_SCRIPT, CHECK_HIGHLIGHT_SCRIPT, PDF_ANNOTATIONS_SCRIPT):
+            self.assertTrue(os.path.isfile(script), script)
+            result = subprocess.run([NODE, "--check", script], capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_self_test_reports_all_checks_passing(self):
         result = run_node(HIGHLIGHT_SCRIPT, "--self-test")
         self.assertEqual(result.returncode, 0, result.stderr)
         payload = json.loads(result.stdout)
         self.assertTrue(payload["ok"], payload)
-        self.assertGreaterEqual(len(payload["checks"]), 10)
+        self.assertGreaterEqual(len(payload["checks"]), 18)
+
+    @unittest.skipUnless(
+        os.path.isdir(os.path.join(HIGHLIGHT_SKILL_DIR, "node_modules", "pdf-lib")),
+        "pdf-lib not installed in selective-literature-highlight/node_modules",
+    )
+    def test_checker_self_test_reports_all_checks_passing(self):
+        result = run_node(CHECK_HIGHLIGHT_SCRIPT, "--self-test")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertTrue(payload["passed"], payload)
+
+
+@unittest.skipUnless(NODE is None and HAS_JSC, "runs via macOS JavaScriptCore only when node is absent")
+class TestHighlightPdfViaJSC(unittest.TestCase):
+    def test_highlight_self_test_via_jsc(self):
+        with open(PDF_ANNOTATIONS_SCRIPT, encoding="utf-8") as fh:
+            annot_lines = fh.read().splitlines()
+        helper_idx = next(i for i, line in enumerate(annot_lines) if line.startswith("export function opacityError"))
+        helpers = "\n".join(line.replace("export function ", "function ") for line in annot_lines[helper_idx:])
+        with open(HIGHLIGHT_SCRIPT, encoding="utf-8") as fh:
+            hl_lines = [
+                line.replace("export function ", "function ")
+                for line in fh.read().splitlines()
+                if not line.startswith(("import ", "#!"))
+            ]
+        stop_idx = next(i for i, line in enumerate(hl_lines) if line.startswith("const invokedDirectly"))
+        bundle = helpers + "\n" + "\n".join(hl_lines[:stop_idx]) + "\nprint(JSON.stringify(selfTest()));\n"
+        res = subprocess.run([JSC, "-e", bundle], capture_output=True, text=True, timeout=30)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        payload = json.loads(res.stdout)
+        self.assertTrue(payload["ok"], payload)
+        self.assertGreaterEqual(len(payload["checks"]), 18)
 
 
 class TestLiteraturePolicyDocs(unittest.TestCase):

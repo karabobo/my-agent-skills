@@ -22,7 +22,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { opacityError } from "./pdf_annotations.mjs";
+import { densityErrors, opacityError } from "./pdf_annotations.mjs";
 
 const DEFAULT_COLOR = [1, 0.85, 0.2];
 const DEFAULT_OPACITY = 0.28;
@@ -53,12 +53,22 @@ function buildIndex(items) {
   const map = [];
   items.forEach((item, itemIndex) => {
     const raw = String(item.text ?? "");
+    const height = itemHeight(item);
+    const prev = items[itemIndex - 1];
     const next = items[itemIndex + 1];
-    const lineEnd = next && (item.hasEOL || next.y < item.y - itemHeight(item) * 0.5);
+    // Vertical jump in either direction (next line down or top of next column up) marks a line wrap.
+    const lineEnd = Boolean(next) && (Boolean(item.hasEOL) || Math.abs(next.y - item.y) > height * 0.5);
+    const prevEndsWithLetter = Boolean(prev)
+      && Math.abs(prev.y - item.y) <= height * 0.5
+      && /[A-Za-z]\s*$/u.test(String(prev.text ?? ""));
     for (const { segment, index } of graphemes.segment(raw)) {
       const end = index + segment.length;
+      const beforeInItem = raw.slice(0, index);
+      const hasLetterBefore = beforeInItem.trim()
+        ? /[A-Za-z]\s*$/u.test(beforeInItem)
+        : prevEndsWithLetter;
       const text = /[-\u00ad]$/u.test(segment) && lineEnd && !raw.slice(end).trim()
-        && /[A-Za-z]$/u.test(raw.slice(0, index)) && /^\s*[A-Za-z]/u.test(next.text)
+        && hasLetterBefore && /^\s*[A-Za-z]/u.test(String(next.text ?? ""))
         ? DISCRETIONARY_HYPHEN
         : normalizeText(segment).replaceAll(DISCRETIONARY_HYPHEN, "");
       haystack += text;
@@ -134,8 +144,8 @@ export function findOccurrences(items, phrase) {
       .map(([index, [from, to]]) => itemBox(items[index], from, to));
     const lines = [];
     for (const box of boxes) {
-      const line = lines.find((group) => sameLine(group[0], box));
-      if (line) line.push(box);
+      const lastLine = lines.at(-1);
+      if (lastLine && sameLine(lastLine[0], box)) lastLine.push(box);
       else lines.push([box]);
     }
     const rects = lines.flatMap((line) => {
@@ -291,10 +301,32 @@ async function run(sourcePath, outputPath, specPath) {
     return { request, pageNumber, matches };
   });
 
+  // Pre-flight check per-page highlight count, area density, and quad overlap before touching disk.
+  const perPage = new Map();
+  for (const { request, pageNumber, matches } of plan) {
+    const opacity = opacityOf(request.opacity);
+    const entry = perPage.get(pageNumber) || { count: 0, quads: [] };
+    for (const match of matches) {
+      entry.count += 1;
+      entry.quads.push(...match.rects);
+    }
+    perPage.set(pageNumber, entry);
+    request._validatedOpacity = opacity;
+  }
+  for (const [pageNumber, entry] of perPage.entries()) {
+    const { x, y, width, height } = doc.getPage(pageNumber - 1).getMediaBox();
+    const issues = densityErrors(entry.quads, entry.count, [x, y, x + width, y + height]);
+    if (issues.length > 0) {
+      throw new Error(
+        `page ${pageNumber} failed restraint check (${issues.join(", ")}); deduplicate overlapping spans and keep <=10 highlights / <=12% area per page`,
+      );
+    }
+  }
+
   const details = [];
   for (const { request, pageNumber, matches } of plan) {
     for (const match of matches) {
-      addHighlight(pdfLib, doc.getPage(pageNumber - 1), match.rects, rgb(request.color), opacityOf(request.opacity));
+      addHighlight(pdfLib, doc.getPage(pageNumber - 1), match.rects, rgb(request.color), request._validatedOpacity);
       details.push({
         id: request.id,
         page: pageNumber,
@@ -396,6 +428,26 @@ function selfTest() {
       assert(match?.rects.length === 2, phrase);
     }
     assert(!findOccurrences([item("progression-free", 20, 400, 100)], "progressionfree").length, "in-line hyphen lost");
+    // Column-bottom -> next-column-top wrap (next.y > item.y)
+    const colWrap = [item("treat-", 220, 80, 30), item("ment improved", 320, 720, 80)];
+    assert(findOccurrences(colWrap, "treatment improved").length === 1, "column-wrap hyphen failed");
+    // Standalone kerned hyphen item (["treat", "-", "ment"])
+    const kerned = [item("treat", 200, 400, 25), item("-", 225, 400, 5), item("ment", 50, 386, 25)];
+    assert(findOccurrences(kerned, "treatment").length === 1, "standalone hyphen item failed");
+  });
+  check("two-column wrap with matching baselines counts sequential lines", () => {
+    const twoCol = [
+      item("col1a", 40, 120, 40),
+      item("col1b", 40, 100, 40),
+      item("col2a", 300, 120, 40),
+      item("col2b", 300, 100, 40),
+      item("col2c", 300, 80, 40),
+    ];
+    expectThrow(() => selectOccurrences(twoCol, { page: 1, text: "col1a col1b col2a col2b col2c" }), /4 lines/);
+  });
+  check("overlapping quads and page density are caught pre-flight", () => {
+    const q = [20, 100, 180, 112];
+    assert(densityErrors([q, [30, 100, 170, 112]], 2, [0, 0, 600, 800]).includes("overlapping_highlights"), "overlap missed");
   });
   check("distant cells get separate quads on the same line", () => {
     const [match] = findOccurrences([item("ORR", 20, 400, 25), item("30%", 300, 400, 25)], "ORR 30%");

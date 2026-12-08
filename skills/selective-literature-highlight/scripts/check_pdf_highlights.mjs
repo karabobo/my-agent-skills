@@ -5,7 +5,7 @@ import os from "node:os";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { opacityError, readAnnotations, sha256 } from "./pdf_annotations.mjs";
+import { boxArea, densityErrors, opacityError, readAnnotations, sha256 } from "./pdf_annotations.mjs";
 
 function usage() {
   console.error("Usage: node scripts/check_pdf_highlights.mjs SOURCE.pdf OUTPUT.pdf --expected-count N | --self-test");
@@ -16,26 +16,7 @@ function quadBounds(points) {
   const xs = [points[0], points[2], points[4], points[6]];
   const ys = [points[1], points[3], points[5], points[7]];
   const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-  if (area(box) > 0) return box;
-}
-
-function area([left, bottom, right, top]) {
-  return Math.max(0, right - left) * Math.max(0, top - bottom);
-}
-
-function intersection(a, b) {
-  return [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
-}
-
-function checkDensity(quads, count, bounds, report) {
-  let totalArea = 0;
-  for (const [index, quad] of quads.entries()) {
-    totalArea += area(intersection(quad, bounds));
-    if (quads.slice(0, index).some((other) => area(intersection(quad, other)) > 0.3 * Math.min(area(quad), area(other)))) {
-      report("overlapping_highlights");
-    }
-  }
-  if (count > 10 || totalArea > 0.12 * area(bounds)) report("excessive_highlight_density");
+  if (boxArea(box) > 0) return box;
 }
 
 function navigation(page) {
@@ -77,7 +58,7 @@ async function check(sourcePath, outputPath, expectedCount) {
       if (annot.hasComment) report("comment_metadata");
       const opacityIssue = opacityError(annot.opacity);
       if (opacityIssue) report(opacityIssue);
-      if (annot.rect.length !== 4 || !annot.rect.every(Number.isFinite) || !area(annot.rect)) report("invalid_rect");
+      if (annot.rect.length !== 4 || !annot.rect.every(Number.isFinite) || !boxArea(annot.rect)) report("invalid_rect");
       if (annot.quadPoints.length === 0 || annot.quadPoints.length % 8 !== 0) report("invalid_quads");
       for (let i = 0; i < annot.quadPoints.length; i += 8) {
         const quad = quadBounds(annot.quadPoints.slice(i, i + 8));
@@ -87,7 +68,7 @@ async function check(sourcePath, outputPath, expectedCount) {
         } else quads.push(quad);
       }
     }
-    checkDensity(quads, count, page.bounds, report);
+    for (const densityIssue of densityErrors(quads, count, page.bounds)) report(densityIssue);
     if (count) markedPages.push({ page: page.page, highlights: count });
   }
   if (expectedCount !== undefined && total !== expectedCount) errors.push("highlight_count_mismatch");

@@ -75,7 +75,13 @@ export async function readAnnotations(pdfPath) {
       ? Array.from({ length: contents.size() }, (_, i) => contents.lookup(i, PDFStream))
       : contents ? [contents] : [];
     const contentHash = crypto.createHash("sha256");
-    for (const stream of streams) contentHash.update(decodePDFRawStream(stream).decode());
+    for (const stream of streams) {
+      try {
+        contentHash.update(decodePDFRawStream(stream).decode());
+      } catch {
+        contentHash.update(stream?.contents ?? new Uint8Array());
+      }
+    }
     const { x, y, width, height } = page.getMediaBox();
     pages.push({
       page: index + 1,
@@ -125,4 +131,31 @@ export function sha256(filePath) {
 export function opacityError(value) {
   if (value === undefined || value > 0.45) return "opaque_highlight";
   if (!Number.isFinite(value) || value < 0.15 || value > 0.40) return "invalid_opacity";
+}
+
+export function boxArea([left, bottom, right, top]) {
+  return Math.max(0, right - left) * Math.max(0, top - bottom);
+}
+
+export function boxIntersection(a, b) {
+  return [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
+}
+
+export function densityErrors(quads, count, bounds) {
+  const found = [];
+  let totalArea = 0;
+  for (const [index, quad] of quads.entries()) {
+    totalArea += boxArea(boxIntersection(quad, bounds));
+    if (
+      quads
+        .slice(0, index)
+        .some((other) => boxArea(boxIntersection(quad, other)) > 0.3 * Math.min(boxArea(quad), boxArea(other)))
+    ) {
+      if (!found.includes("overlapping_highlights")) found.push("overlapping_highlights");
+    }
+  }
+  if (count > 10 || (boxArea(bounds) > 0 && totalArea > 0.12 * boxArea(bounds))) {
+    found.push("excessive_highlight_density");
+  }
+  return found;
 }
