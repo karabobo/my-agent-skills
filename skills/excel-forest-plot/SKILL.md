@@ -1,48 +1,42 @@
 ---
 name: excel-forest-plot
-description: "根据 HR、OR、RR 等点估计与 95% CI 生成可编辑的 Excel 森林图（.xlsx）或分步制图说明，含自定义误差线与参考线. / Create Excel-ready forest plot workbooks (.xlsx) and step-by-step Excel instructions from HR, OR, RR and 95% CI data, with custom error bars and a reference line."
-whenToUse: "用户提供 HR、OR、RR 等点估计与置信区间数据，要求制作 Excel 森林图（.xlsx 工作簿）或给出 Excel 森林图分步作图步骤时使用。 / Use when building an Excel (.xlsx) forest plot workbook or step-by-step Excel error-bar chart instructions from point estimates and CIs."
+description: "根据 HR、OR、RR 等点估计与 95% CI 生成可编辑的 Excel 森林图工作簿（.xlsx），或给出带自定义误差线与参考线的分步制图说明。"
+whenToUse: "用户提供 HR、OR、RR 等点估计与置信区间数据，要求制作 Excel 森林图（.xlsx 工作簿）或给出 Excel 森林图分步作图步骤时使用。"
 ---
 
-# Excel Forest Plot / Excel 森林图制作
+# Excel 森林图制作
 
-## 中文摘要
+## 概述
 
-将点估计（HR、OR、RR 等）与置信区间转化为可维护的原生 Excel 森林图工作簿（`.xlsx`）或分步手工操作说明。默认采用分类轴 + 自定义误差线 + `Reference = 1` 参考线，脚本 `scripts/create_forest_plot_workbook.py` 依赖 `xlsxwriter`。
+帮用户把点估计与置信区间做成 Excel 森林图。默认使用纵向 Excel 图表，因为用原生分类轴加自定义纵向误差线最易维护。
 
-## English
+## 工作流程
 
-### Overview
-
-Help the user turn point estimates and confidence intervals into an Excel forest plot. Default to a vertical Excel chart because it is easiest to maintain with native Excel category axes and custom vertical error bars.
-
-### Workflow
-
-1. Extract one row per comparison:
+1. 每个比较提取一行：
    - `label`
-   - `estimate` such as HR, OR, or RR
-   - `lower` confidence limit
-   - `upper` confidence limit
+   - `estimate`（HR、OR 或 RR 等）
+   - `lower` 置信下限
+   - `upper` 置信上限
 
-2. Validate the values before plotting:
-   - Require `lower <= estimate <= upper`.
-   - Require positive values if using a log-scale axis.
-   - Preserve the user's original labels when provided; otherwise use `Group 1`, `Group 2`, etc.
+2. 绘图前校验数值：
+   - 要求 `lower <= estimate <= upper`。
+   - 使用对数坐标轴时要求所有值为正。
+   - 用户提供了原始标签就保留，否则用 `Group 1`、`Group 2` 等。
 
-3. Add Excel helper columns:
+3. 添加 Excel 辅助列：
    - `Minus error = Estimate - Lower CI`
    - `Plus error = Upper CI - Estimate`
    - `Reference = 1`
 
-4. For an `.xlsx` deliverable, run `scripts/create_forest_plot_workbook.py`.
+4. 需要 `.xlsx` 成品时运行 `scripts/create_forest_plot_workbook.py`。
 
-5. For instructions-only answers, give the user the completed data table plus concise Excel steps for adding custom error bars and the reference line.
+5. 只需操作说明时，给出整理好的数据表，以及添加自定义误差线和参考线的简明 Excel 步骤。
 
-### Setup & Script Usage
+## 环境与脚本用法
 
-`scripts/create_forest_plot_workbook.py` requires Python 3 and `xlsxwriter` (`python3 -m pip install xlsxwriter`).
+`scripts/create_forest_plot_workbook.py` 需要 Python 3 与 `xlsxwriter`（`python3 -m pip install xlsxwriter`）。
 
-Use the bundled script when the user wants a file, template, or repeatable output:
+用户需要文件、模板或可重复产出时使用随附脚本：
 
 ```bash
 cd <excel-forest-plot-skill-directory>
@@ -51,7 +45,7 @@ python3 scripts/create_forest_plot_workbook.py \
   --data "Group 1,0.80,0.66,0.97;Group 2,0.76,0.64,0.91"
 ```
 
-CSV input is also supported:
+也支持 CSV 输入：
 
 ```bash
 cd <excel-forest-plot-skill-directory>
@@ -60,33 +54,33 @@ python3 scripts/create_forest_plot_workbook.py \
   --output forest_plot.xlsx
 ```
 
-Accepted CSV column names:
+接受的 CSV 列名：
 
-- Label: `label`, `group`, `name`, or `study`
-- Estimate: `estimate`, `hr`, `or`, `rr`, or `value`
-- Lower CI: `lower`, `low`, `lcl`, or `ci_low`
-- Upper CI: `upper`, `high`, `ucl`, or `ci_high`
+- 标签：`label`、`group`、`name` 或 `study`
+- 点估计：`estimate`、`hr`、`or`、`rr` 或 `value`
+- 置信下限：`lower`、`low`、`lcl` 或 `ci_low`
+- 置信上限：`upper`、`high`、`ucl` 或 `ci_high`
 
-### Manual Excel Steps
+## 手工 Excel 步骤
 
-Use this structure when explaining how to create the chart in Excel:
+讲解如何在 Excel 中作图时按此结构说明：
 
-1. Enter columns: `Group`, `Estimate`, `Lower CI`, `Upper CI`, `Minus error`, `Plus error`, `Reference`.
-2. Calculate `Minus error` as `=Estimate - Lower CI`.
-3. Calculate `Plus error` as `=Upper CI - Estimate`.
-4. Insert a line chart with markers using `Group` as categories and `Estimate` as values.
-5. Remove the estimate line so only markers remain.
-6. Add vertical error bars, choose custom values, set positive values to `Plus error`, and negative values to `Minus error`.
-7. Add `Reference` as a second series, format it as a dashed line, and remove its markers.
-8. Format the value axis:
-   - Use log scale for HR, OR, or RR when all values are positive.
-   - Set a sensible minimum and maximum that include every CI and `1`.
-   - Add a clear axis title such as `Hazard ratio (log scale)`.
+1. 录入列：`Group`、`Estimate`、`Lower CI`、`Upper CI`、`Minus error`、`Plus error`、`Reference`。
+2. `Minus error` 用 `=Estimate - Lower CI`。
+3. `Plus error` 用 `=Upper CI - Estimate`。
+4. 插入带数据标记的折线图，`Group` 为分类、`Estimate` 为数值。
+5. 删除折线本身，只留数据标记。
+6. 添加纵向误差线，选自定义值：正误差填 `Plus error`，负误差填 `Minus error`。
+7. 将 `Reference` 添加为第二个系列，改为虚线并去掉数据标记。
+8. 设置数值轴：
+   - HR、OR 或 RR 且所有值为正时使用对数刻度。
+   - 设置合理的最小值与最大值，覆盖所有 CI 与 `1`。
+   - 加上清晰的轴标题，如 `Hazard ratio (log scale)`。
 
-### Output Standards
+## 输出标准
 
-- Show the exact Excel-ready table when answering in chat.
-- State that Excel does not have a native forest plot chart type; the practical method is a line or scatter chart plus custom error bars.
-- Keep the reference line at `1` for ratio measures unless the user specifies another null value.
-- Do not use bars for HR/OR/RR confidence intervals.
-- Mention when a CI crosses `1`; otherwise avoid over-interpreting clinical meaning without group definitions.
+- 在对话中作答时给出可直接录入 Excel 的完整表格。
+- 说明 Excel 没有原生森林图类型，实际做法是折线图或散点图加自定义误差线。
+- 比值类指标参考线保持为 `1`，除非用户指定其他无效值。
+- HR/OR/RR 的置信区间不用柱状图表示。
+- 若有 CI 跨越 `1` 要指出；缺乏分组定义时，不过度解读临床含义。

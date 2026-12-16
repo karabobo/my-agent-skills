@@ -94,6 +94,23 @@ class TestDescriptionContract(unittest.TestCase):
         self.assertEqual(negative, "")
         self.assertEqual(primary, "Only does one thing well.")
 
+    def test_chinese_corpus_stays_under_catalog_cap(self):
+        """The split regex is English-only; Chinese descriptions are kept short enough to never need it."""
+        from lib.skill_ir import iterate_skills
+
+        for path in iterate_skills(SKILLS_ROOT):
+            record = parse_skill(path)
+            self.assertLessEqual(
+                len(normalize_description(record.description)),
+                CATALOG_DESCRIPTION_MAX_LENGTH,
+                record.name,
+            )
+            self.assertLessEqual(
+                len(normalize_description(record.when_to_use)),
+                CATALOG_DESCRIPTION_MAX_LENGTH,
+                record.name,
+            )
+
 
 class TestFrontmatterParsing(unittest.TestCase):
     def setUp(self):
@@ -265,9 +282,9 @@ class TestCanonicalRepo(unittest.TestCase):
         sys.path.insert(0, os.path.join(REPO_ROOT, "scripts"))
         from validate_dsh_skills import validate_tree
 
-        rendered_root = os.path.join(REPO_ROOT, ".dsh", "skills")
+        rendered_root = os.path.join(REPO_ROOT, "agents", "dsh", "skills")
         if not os.path.isdir(rendered_root):
-            self.skipTest(".dsh/skills not rendered yet")
+            self.skipTest("agents/dsh/skills not rendered yet")
         report = validate_tree(rendered_root)
         self.assertEqual(report.errors, [], f"errors: {report.errors}")
 

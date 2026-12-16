@@ -1,23 +1,17 @@
 ---
 name: bibliographic-metadata-resolver
-description: "从不完整引文核对 DOI、PMID 与完整题录，依据权威注册库与文献记录；用在引文提取之后、EndNote 或本地 PDF 检索之前，不下载全文. / Resolve DOI, PMID and full bibliographic metadata from incomplete citations using authoritative registries; between citation extraction and EndNote or PDF retrieval; does not download PDFs."
-whenToUse: "已有不完整或待核实的引文清单，需查证规范 DOI、PMID、完整题录或药品说明书版本日期时使用；不负责下载全文 PDF。 / Use when resolving or verifying DOIs, PMIDs, full citations, or prescribing-information dates from raw citation strings before PDF retrieval."
+description: "依据权威注册库与文献记录，从不完整引文核对 DOI、PMID 与完整题录；用于引文提取之后、EndNote 或本地 PDF 检索之前，不下载全文。"
+whenToUse: "已有不完整或待核实的引文清单，需查证规范 DOI、PMID、完整题录或药品说明书版本日期时使用；不负责下载全文 PDF。"
 ---
 
-# Bibliographic metadata resolution / 题录核实
+# 题录核实
 
-## 中文摘要
+输入是带有稳定 ID、原始措辞未被改动的引文清单；输出是每篇作品的已核实身份，或明确的未解决状态。
 
-以引文清单为输入，经 DOI/Crossref、PubMed、Europe PMC 等权威来源逐项比对题名、首作者、期刊、日期、卷期页码与文献类型，只有确认是同一作品才接受 DOI。歧义时保留候选及排除理由，不补写缺失字段，不改写 PPT 原引文。说明书另记地区、产品与核准/修订日期。本阶段只确认题录身份，不下载全文。
+1. 先解析来源中已印出的 DOI，经 DOI/Crossref 或出版商解析；没有 DOI 时按标题或题录字符串检索 Crossref，并按作者、期刊、年份、卷、期、页码或文章号检索 PubMed。Europe PMC 可补充 PMID、PMCID 与旁证记录。OpenAlex 可用于识别候选作品或获取位置，但不足以单独确认 DOI。
+2. 将候选题名、第一作者、期刊、发表日期、卷期、页码或文章号及文献类型与原引文逐项比对。标识符或细节冲突时多查几条命中，不只看第一条结果。区分网络首发年份与正式期次年份、会议摘要与全文；缺失字段一律不靠推断补齐。
+3. 只有解析出的记录确属同一作品时才接受 DOI。记录规范 DOI、可得的 PMID/PMCID、归一化标题与完整引文、出版商/注册库链接、日期/版本说明，以及据以确认匹配的字段。存在歧义时保留每个候选及其排除理由。
+4. 更新清单时不丢失幻灯片出现位置或原始措辞。`metadata_status` 按 [交接契约](../medical-reference-workflow/references/handoff-contract.md#状态值) 中的表格取值；区分来源报告的事实与推断的修正，元数据冲突要明确标记，而不是覆盖 PPT 原引文。
+5. 药品说明书还须记录目标国家/地区、产品、核准与修订日期；已过期的推广材料日期不能替代版本日期。不同市场的标签术语冲突时，保留各自原术语及其来源，不要判定某一地区的措辞错误。
 
-## English
-
-Input is a citation inventory with stable IDs and untouched source wording. Output is a verified identity for each work or an explicit unresolved state.
-
-1. Parse any DOI already printed in the source and resolve it through DOI/Crossref or the publisher. Otherwise search Crossref by title or bibliographic string and PubMed by author, journal, year, volume, issue, page or article number. Europe PMC can supply PMID, PMCID and corroborating records. OpenAlex may identify candidate works or access locations, but is not sufficient alone to confirm a DOI.
-2. Compare candidate title, first author, journal, publication date, volume/issue, page or article number, and work type against the original citation. Check more than the top search hit when identifiers or details conflict. Distinguish online-first year from final issue year and conference abstract from full paper; never fill missing fields by inference.
-3. Accept a DOI only when the resolved record represents the same work. Record the canonical DOI, PMID/PMCID where available, normalized title and full citation, publisher/registry URLs, date/version notes, and which fields established the match. Keep each candidate and its rejection reason while ambiguity persists.
-4. Update the inventory without losing slide occurrences or raw wording. Set `metadata_status` from the table in [../medical-reference-workflow/references/handoff-contract.md](../medical-reference-workflow/references/handoff-contract.md#status-values); separate source-reported facts from inferred corrections, and flag metadata conflicts explicitly rather than overwriting the PPT citation.
-5. For prescribing information, also record target country/region, product, approval and revision dates; an expired promotional date cannot stand in for the version date. When label terminology conflicts across markets, keep each original term and its source instead of declaring one region's wording wrong.
-
-Finish when every in-scope work has a verified identity or a documented unresolved reason. This stage establishes bibliographic identity only; EndNote attachment matching, online PDF acquisition, and claim verification are separate stages.
+每篇范围内的作品都有已核实身份或书面的未解决理由时结束。本阶段只确认题录身份；EndNote 附件匹配、联网获取 PDF 与论断核验属于各自独立的阶段。

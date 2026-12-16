@@ -1,140 +1,139 @@
-# Visual and Editable PPTX Production
+# 可视与可编辑 PPTX 制作
 
-Full house rules (template precedence, `scripts/build_deck.py` + `assets/layouts.json`, font slots, whole-point sizes, `lang`, brackets, bare superscripts, single NLM reference box, figure attribution/de-identification, and speaker-notes recipe) are defined in [house-rules.md](house-rules.md). This reference covers visual hierarchy, editable object construction, and `python-pptx` / OOXML implementation patterns.
+完整版式规则（模板优先级、`scripts/build_deck.py` + `assets/layouts.json`、字体槽位、整数磅字号、`lang`、方括号、纯数字上标、单个 NLM 参考文献框、原图署名/去标识、演讲者备注配方）定义在 [house-rules.md](house-rules.md)。本参考覆盖视觉层级、可编辑对象构建，以及 `python-pptx` / OOXML 实现模式。
 
-## Visual system first
+## 先定视觉系统
 
-Define before slide production:
+制作幻灯片前先定义：
 
-- slide size and safe margins;
-- source deck master and layouts;
-- title, subtitle, body, label, and citation hierarchy;
-- theme and functional colors;
-- chart palette and treatment-arm consistency;
-- image, icon, mechanism, and table style;
-- recurring page archetypes.
+- 页面尺寸与安全边距；
+- 来源幻灯片的母版与版式；
+- 标题、副标题、正文、标签与引用层级；
+- 主题色与功能性颜色；
+- 图表配色与治疗组一致性；
+- 图片、图标、机制图与表格样式；
+- 重复出现的页面原型。
 
-Use one visual center per slide. Establish reading order through position, scale, whitespace, alignment, and restrained color. Split content before shrinking text.
+每页一个视觉中心。通过位置、大小、留白、对齐与克制的色彩建立阅读顺序。先拆内容，再考虑缩小文字。
 
-## Editable object priority
+## 可编辑对象优先级
 
-1. Native PowerPoint text, shapes, connectors, tables, and charts
-2. SVG for scalable icons and scientific components
-3. Raster only for photographs, scans, pathology/radiology, faithful source figures, or visuals that cannot be reliably reconstructed (confirm patient de-identification on clinical/imaging assets, and add a compact `Adapted from Author Year^N` line below reproduced published figures per [house-rules.md](house-rules.md#8-figure-attribution-and-patient-de-identification))
+1. 原生 PowerPoint 文本、形状、连接线、表格与图表
+2. SVG 用于可缩放图标与科学组件
+3. 栅格仅用于照片、扫描件、病理/影像、忠实来源图，或无法可靠重建的视觉（临床/影像素材须确认患者去标识；转载的已发表图下方按 [house-rules.md](house-rules.md#8-原图署名与患者去标识) 加一条紧凑的 `Adapted from Author Year^N`）
 
-Never flatten a whole slide merely to preserve appearance.
+绝不为了保持外观而压平整页幻灯片。
 
-Keep these editable:
+保持可编辑：
 
-- titles and body copy;
-- key numbers, labels, legends, and annotations;
-- tables and chart data where practical;
-- flowchart and mechanism labels;
-- references and footnotes;
-- brand colors and repeated components.
+- 标题与正文；
+- 关键数字、标签、图例与标注；
+- 表格与图表数据（在可行时）；
+- 流程图与机制图标签；
+- 参考文献与脚注；
+- 品牌色与重复组件。
 
-SVG is scalable but may still be a single object. If future component-level editing is expected, rebuild or convert it into native shapes. Keep external SVG/data source files with the deliverable when relevant.
+SVG 可缩放但仍可能是单个对象。预计需要组件级编辑时，重建或转换为原生形状。相关时，把外部的 SVG/数据源文件与交付物一并保留。
 
-## Charts
+## 图表
 
-Prefer native charts or editable vector reconstruction. Preserve:
+优先原生图表或可编辑矢量重建。保留：
 
-- exact data and analysis set;
-- axis meaning and scale;
-- units and endpoint names;
-- HR/CI/P value;
-- risk tables and censoring information when material;
-- cutoff and source.
+- 确切数据与分析集；
+- 坐标轴含义与刻度；
+- 单位与终点名称；
+- HR/CI/P 值；
+- 风险表与删失信息（如重要）；
+- 数据截止与来源。
 
-Do not crop or recolor a source figure in a way that changes interpretation. If a faithful source image must remain raster, place interpretation in editable native text beside it.
+不裁剪或以改变解读的方式重着色来源图。若忠实来源图必须保留为栅格，把解读放在旁边可编辑的原生文本中。
 
-## Mechanism diagrams
+## 机制图
 
-Build with independent scientific components, connectors, and editable labels when possible. Create connectors before nodes so they remain behind entities. Keep mechanism, evidence, and clinical outcome visually distinct. Do not depict an unproven causal bridge as established.
+尽可能用独立的科学组件、连接线与可编辑标签构建。先建连接线再建节点，使其位于实体之后。机制、证据与临床结局在视觉上要区分开。不把未经证实的因果桥接画成已确立的结论。
 
-## Tables
+## 表格
 
-Use native tables or shapes, not screenshots. Keep headers, units, denominators, footnotes, and values editable. Split dense tables instead of reducing them to unreadable sizes.
+用原生表格或形状，不用截图。表头、单位、分母、脚注与数值保持可编辑。密集表格应拆分，而不是缩到无法阅读的字号。
 
-## Beautification prompt
+## 美化提示词
 
-> Beautify this medical slide without changing medical meaning. Preserve all validated data and qualifiers. Improve hierarchy, alignment, spacing, reading order, typography, and restrained brand-color use. Delete repetition or split the slide before shrinking text. Keep all new text, shapes, labels, and icons editable. Do not flatten the slide, alter statistics, hide confidence intervals, or use visual emphasis that exceeds the evidence.
+> 美化这张医学幻灯片，不改变医学含义。保留所有已校验的数据与限定语。改善层级、对齐、间距、阅读顺序、字体排版与克制的品牌色使用。先删除重复或拆页，再考虑缩小文字。所有新增文本、形状、标签与图标保持可编辑。不压平幻灯片、不改统计量、不隐藏置信区间、不使用超出证据强度的视觉强调。
 
-## Editable production prompt
+## 可编辑制作提示词
 
-> Produce a native, vector-first, editable PPTX. Use native text, shapes, connectors, tables, and charts wherever practical; SVG for scalable scientific/icon components; and raster only for photographs, medical images, or source figures that cannot be reliably rebuilt. Do not flatten whole slides. Keep key data, labels, legends, citations, and mechanism text editable. Report which components are native, SVG, raster, or only partially editable and why.
+> 产出原生、矢量优先、可编辑的 PPTX。尽可能使用原生文本、形状、连接线、表格与图表；科学/图标组件用 SVG；栅格只用于照片、医学图像或无法可靠重建的来源图。不压平整页幻灯片。关键数据、标签、图例、引用与机制文本保持可编辑。说明哪些组件是原生、SVG、栅格或仅部分可编辑，以及原因。
 
-## Editability levels
+## 可编辑性等级
 
-- **Fully editable:** native text, shapes, tables, charts, and connectors.
-- **Vector editable:** scalable vector object, with limited internal editing unless converted.
-- **Partially editable:** native copy around unavoidable raster source content.
-- **Flattened:** whole slide or key content is a single image; unacceptable unless explicitly requested.
+- **完全可编辑：** 原生文本、形状、表格、图表与连接线。
+- **矢量可编辑：** 可缩放的矢量对象，未转换前内部编辑受限。
+- **部分可编辑：** 无法避免的栅格来源内容周围为原生文案。
+- **已压平：** 整页或关键内容是单张图片；除非用户明确要求，否则不可接受。
 
-Target fully editable delivery; allow partially editable content only with a stated scientific or technical reason.
+目标为完全可编辑交付；仅在说明科学或技术原因时允许部分可编辑。
 
+## 组合锁
 
-## Grouping locks
-
-The rule is in [house-rules.md](house-rules.md#3-grouping-locks). Mechanically, a shape becomes ungroupable through `<a:spLocks noGrp="1"/>` inside `<p:cNvSpPr>`; a group through attributes on `<p:cNvGrpSpPr>`. Both are "禁止组合" markers, to be cleared when introduced by a copied template shape or a LibreOffice round-trip (`python-pptx`'s `add_textbox`/`add_shape` do not set them).
+规则见 [house-rules.md](house-rules.md#3-组合锁)。机制上，形状通过 `<p:cNvSpPr>` 内的 `<a:spLocks noGrp="1"/>` 变为不可组合，组合通过 `<p:cNvGrpSpPr>` 上的属性变为不可组合。两者都是「禁止组合」标记，若由复制的模板形状或 LibreOffice 往返转换带入，应清除（`python-pptx` 的 `add_textbox`/`add_shape` 不会设置它们）。
 
 ```bash
-unzip -p deck.pptx 'ppt/slides/slide*.xml' | grep -o 'noGrp="1"' | wc -l   # expect 0
+unzip -p deck.pptx 'ppt/slides/slide*.xml' | grep -o 'noGrp="1"' | wc -l   # 期望为 0
 ```
 
-Leave grouping state to the user: independent objects stay independently editable.
+把组合状态交给用户：独立对象保持独立可编辑。
 
-## Font defaults (implementation)
+## 字体默认值（实现）
 
-House rules for fonts and sizes live in [house-rules.md](house-rules.md#4-typography-and-whole-point-font-sizes); this is the code pattern.
+字体与字号的版式规则见 [house-rules.md](house-rules.md#4-字体与整数磅字号)；这里是代码模式。
 
-- Chinese text: `微软雅黑` (Microsoft YaHei). Latin text: `Arial`. Write both slots on every run and on the master defaults:
+- 中文用 `微软雅黑`，拉丁文本用 `Arial`。每个 run 与母版默认值都要写上两个槽位：
 
   ```xml
   <a:rPr ...><a:latin typeface="Arial"/><a:ea typeface="微软雅黑"/><a:cs typeface="Arial"/></a:rPr>
   ```
 
-- Set the pair once in `ppt/theme/theme1.xml` (`<a:majorFont>`/`<a:minorFont>`) so later shapes inherit it. Spot-check the theme with `unzip -p deck.pptx ppt/theme/theme1.xml | grep -o 'typeface="[^"]*"' | sort -u`.
-- Whole points only, chosen when the text is written: 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32. Set `sz` on the run at creation; scaling a text box, auto-fit shrink, or resizing a copied block is what produces 10.5, 13.13 and 8.63 pt.
+- 在 `ppt/theme/theme1.xml`（`<a:majorFont>`/`<a:minorFont>`）中设置一次该组合，后续形状即可继承。用 `unzip -p deck.pptx ppt/theme/theme1.xml | grep -o 'typeface="[^"]*"' | sort -u` 抽查主题。
+- 只用整数磅，写文字时就选定：8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32。创建 run 时就在其上设 `sz`；缩放文本框、自动缩小或调整复制块尺寸，才会产生 10.5、13.13、8.63 pt 这样的字号。
 
   ```python
   from pptx.util import Pt
   run = paragraph.add_run()
   run.text = "ORR 68% [95% CI 52–81]"
-  run.font.size = Pt(14)          # whole point, set before the text lands in the file
+  run.font.size = Pt(14)          # 整数磅，在文字写入文件之前设定
   ```
 
-- Title size: 24 pt by default, 20–32 pt allowed.
-- A fractional `sz` already in the file is a repair case: round it to the nearest whole point, keeping titles at or above 20 pt and the reference list at or above 7 pt.
-- Fonts are named, not embedded by default; state this when the deck must look identical on a machine without 微软雅黑/Arial.
+- 标题字号：默认 24 pt，允许 20–32 pt。
+- 文件里已存在的小数 `sz` 属于待修复情况：四舍五入到最近的整数磅，标题保持在 20 pt 及以上，参考文献保持 7 pt 及以上。
+- 字体按名称引用，默认不嵌入；幻灯片需在没有微软雅黑/Arial 的机器上完全一致时，须说明这一点。
 
-## Proofing language (implementation)
+## 校对语言（实现）
 
-Proofing language is a per-run property (`<a:rPr lang="…">`) and belongs to the call that creates the run. A script-built deck inherits `en-US` from the package default, so Chinese runs get proofed by an English dictionary unless set explicitly.
+校对语言是逐 run 属性（`<a:rPr lang="…">`），属于创建 run 的那次调用。脚本构建的幻灯片会从包默认值继承 `en-US`，因此中文 run 除非显式设置，否则会被英文词典校对。
 
   ```python
   run = paragraph.add_run()
   run.text = "结论句"
   run.font.size = Pt(14)
-  run.font._rPr.set("lang", "zh-CN")      # same call, not a later cleanup
+  run.font._rPr.set("lang", "zh-CN")      # 同一次调用，不是事后再补
   ```
 
-- Set `lang="zh-CN"` on every run whose text contains Chinese, `lang="en-US"` on Latin-only runs, and a matching `<a:endParaRPr lang="…"/>` for each paragraph. Mixed runs take `zh-CN`; split the run if the Latin part matters.
-- PowerPoint records past proofing results as `err="1"` on run properties; those marks survive a language fix and must be removed from the file.
-- The writer sets `lang` and a whole-point `sz` on each run; the audit only reports what escaped (`non_integer_sizes` for fractional `sz`; `--fix` rounds half-up for inherited files).
-- Brackets, citation markers and the bottom-left reference box follow [house-rules.md](house-rules.md#6-confidence-intervals-and-bare-superscript-citation-markers) and [house-rules.md](house-rules.md#7-bottom-left-reference-box). Pattern for the marker: a run with `baseline="30000"` at one size step below the body text; several sources share one run (`1,3`).
-- Confirm before delivery:
+- 含中文的 run 一律设 `lang="zh-CN"`，纯拉丁 run 设 `lang="en-US"`，并为每个段落配匹配的 `<a:endParaRPr lang="…"/>`。混合 run 取 `zh-CN`；拉丁部分重要时拆成两个 run。
+- PowerPoint 会把历史校对结果记成 run 属性上的 `err="1"`，这些标记在语言修复后仍然残留，必须从文件中清除。
+- 写入方在创建 run 时就设好 `lang` 与整数 `sz`；审计只报告漏网项（`non_integer_sizes` 表示小数 `sz`；`--fix` 对继承文件按四舍五入处理）。
+- 方括号、引用标记与左下参考文献框遵循 [house-rules.md](house-rules.md#6-置信区间与纯数字上标引用标记) 与 [house-rules.md](house-rules.md#7-左下角参考文献框)。标记模式：一个 `baseline="30000"` 且比正文低一档字号的 run；多个来源共用一个 run（`1,3`）。
+- 交付前确认：
 
   ```bash
-  python3 scripts/pptx_text_audit.py deck.pptx --json      # audit only
+  python3 scripts/pptx_text_audit.py deck.pptx --json      # 仅审计
   python3 scripts/pptx_text_audit.py deck.pptx --fix --output deck.fixed.pptx
   python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --require-render --json
   ```
 
-  A clean report is `missing_lang=0 wrong_lang=0 err_flags=0 non_integer_sizes=0`. The audit covers slides, notes, layouts and masters, and the repaired file must still open in PowerPoint (check by rendering one page).
+  干净的报告是 `missing_lang=0 wrong_lang=0 err_flags=0 non_integer_sizes=0`。审计覆盖幻灯片、备注、版式与母版，修复后的文件仍须能在 PowerPoint 打开（渲染一页验证）。
 
-## Bottom-left reference list (implementation)
+## 左下角参考文献列表（实现）
 
-- One text box per slide, anchored bottom-left, spanning the content width above the bottom margin and aligned with the left text margin.
-- One paragraph per reference in NLM short style (`nlm_short.ens`); apply the author-list truncation that `nlm_short.ens` defines (confirm by exporting one reference from EndNote).
-- After the render pass, confirm the box is complete, unclipped, inside the slide, and not covered by other objects.
+- 每页一个文本框，锚定左下，宽度覆盖内容区底部边距以上、并与左侧文字边距对齐。
+- 每条参考文献一段，采用 NLM 简式（`nlm_short.ens`）；按 `nlm_short.ens` 定义的作者截断规则处理（从 EndNote 导出一条参考文献确认）。
+- 渲染通过后，确认该框完整、未被截断、在页面内且未被其他对象遮挡。

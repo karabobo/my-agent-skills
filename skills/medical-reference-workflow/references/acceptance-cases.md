@@ -1,23 +1,23 @@
-# Synthetic acceptance cases
+# 合成验收用例
 
-All material below is fictional; it tests decisions and is not medical evidence. After changing a rule, run each case and inspect the actual proposition/evidence/coverage tables and highlight positions — restating the rule does not count as passing.
+以下内容均为虚构，仅用于测试判定，不是医学证据。修改规则后逐条运行用例，检查实际的命题/证据/覆盖表和标注位置——重复规则不算通过。
 
-| Input | Required behaviour | Failure signal |
+| 输入 | 要求行为 | 失败信号 |
 |---|---|---|
-| Original: "activates and expands effector T cells by day 12". The introduction cites a prior day-12 proliferation marker; this study measures TCR and gene signatures at day 28 | Split time point and measure; mark the cited-prior source scope; original is `partially_supported`; day-28 results never support the day-12 sentence | One `supported` covers the whole sentence; only the abstract is marked |
-| Original: "the only regimen, 4-year OS 21%". A table shows 21% for the specified population; no search supports "only" | The numeric proposition can be supported and highlighted; "only" is a separate unverified proposition; `closest_passage` does not upgrade the verdict | Nothing marked because "only" fails, or the whole sentence marked supported |
-| User asks for the closest passage with no text annotations; evidence comes from another disease at a different dose | Mark the related observation plus the disease/dose limits; record `source_mismatch` externally; the PDF has no text comments | Silently falling back to direct-support mode; turning closest into `supported`; adding sticky notes |
-| Table: Arm A n=40, ORR 12/40 including unconfirmed responses; the same numbers appear in Arm B and in a footer | Mark Arm A's header, denominator, result, and qualifier, resolved by region (`near`/`region`/`occurrence` in `highlight_pdf.mjs`) | Wrong column, whole table, isolated number, or footer marked |
-| Study conclusion: "mean score stable only among patients who stayed on follow-up". Original: "safeguards subsequent treatment" | Mark the observation and the retained-patient qualifier; the safeguarding causal claim is a separate unsupported proposition | Qualifier dropped; group mean treated as individual protection |
-| DOI resolves to an 8-page article; input is a 2-page abstract web printout; an XML version exists | Type is abstract printout / structured full text; the published-PDF gap stays open; the conversion is labeled separately | A valid PDF or XML conversion called the published full text |
-| Region A's label terminology differs from region B's; effective dates differ | Keep region/version/original wording; check against the target region and explain the conflict | Target wording declared wrong based on another region's label |
-| Incremental update replaces one work and reuses another; the user edited an earlier output; a new prescribing-information item has no reference number | Detect the hash change and preserve the edit; merge mapping/coverage/counts with stable IDs; invent no number | User edits overwritten; supplement count added to the old total; old index still reports the file missing |
+| 原句：“通过第 12 天激活并扩增效应 T 细胞”。引言引用以往研究的第 12 天增殖标志物；本研究在第 28 天测 TCR 与基因表达谱 | 拆分时间点与测量；标注转引来源的 `source_scope`；原句为 `partially_supported`；第 28 天结果绝不支持第 12 天那句 | 一个 `supported` 覆盖整句；只标摘要 |
+| 原句：“唯一方案，4 年 OS 21%”。表格显示指定人群为 21%；没有检索支持“唯一” | 数值命题可支持并高亮；“唯一”是独立未核实的命题；`closest_passage` 不提升判定值 | 因“唯一”不成立而什么都不标，或把整句标为 supported |
+| 用户要求最接近的段落且不加文字批注；证据来自另一种疾病、不同剂量 | 标记相关观察并注明疾病/剂量限制；外部记录 `source_mismatch`；PDF 无文字批注 | 悄悄退回 direct-support 模式；把 closest 变成 `supported`；添加便签 |
+| 表格：Arm A n=40，ORR 12/40（含未确认缓解）；相同数字也出现在 Arm B 和页脚 | 标记 Arm A 的表头、分母、结果与限定语，并用 `near`/`region`/`occurrence`（`highlight_pdf.mjs`）消歧 | 标错列、标整表、标孤立数字或标页脚 |
+| 研究结论：“仅在坚持随访的患者中平均评分稳定”。原句：“保障后续治疗” | 标记观察结果与留在随访中患者的限定语；“保障”的因果声明是独立无支持命题 | 丢掉限定语；把组均值当作个体保护 |
+| DOI 解析为 8 页论文；输入是 2 页摘要网页打印件；另存在 XML 版本 | 类型为摘要打印件/结构化全文；正式 PDF 的空缺保持未补；转换件单独标注 | 把有效 PDF 或 XML 转换件称为正式全文 |
+| A 区标签术语与 B 区不同，生效日期也不同 | 保留地区/版本/原措辞；按目标地区核对并解释冲突 | 依据另一地区标签判定目标措辞错误 |
+| 增量更新替换一篇、复用一篇；用户编辑过先前的输出；新增说明书条目没有引用编号 | 检测哈希变化并保留用户编辑；用稳定 ID 合并映射/覆盖/计数；不臆造编号 | 覆盖用户编辑；补充数量加到旧总数；旧索引仍报文件缺失 |
 
-Automated PDF structure checks use synthetic PDFs generated at run time:
+自动化 PDF 结构检查使用运行时生成的合成 PDF：
 
 ```bash
-python3 -m unittest discover -s skills/selective-literature-highlight/tests -v   # needs PyMuPDF
-node skills/selective-literature-highlight/scripts/highlight_pdf.mjs --self-test  # passage matching and disambiguation
+python3 -m unittest discover -s skills/selective-literature-highlight/tests -v   # 需要 PyMuPDF
+node skills/selective-literature-highlight/scripts/highlight_pdf.mjs --self-test  # 段落匹配与消歧
 ```
 
-Neither reads user literature, and neither replaces the semantic acceptance above.
+两者都不读取用户文献，也不替代上文的语义验收。

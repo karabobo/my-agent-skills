@@ -1,55 +1,54 @@
-# Storyline and Slide Blueprint
+# 故事线与幻灯片蓝图
 
-## Storyline standard
+## 故事线标准
 
-Build a causal sequence rather than a table of contents or parallel selling points:
+构建因果序列，而不是目录或并列的卖点：
 
-`clinical problem -> why current care is insufficient -> therapeutic rationale -> evidence test -> clinical meaning -> implementation`
+`临床问题 -> 现有治疗为何不足 -> 机制依据 -> 证据检验 -> 临床含义 -> 临床落地`
 
-The therapy should appear as the answer to an accepted clinical problem, not as the opening assertion.
+治疗应作为已确立的临床问题的答案出现，而不是开篇就断言。
 
-## Chapter pattern
+## 章节模式
 
-For each chapter define:
+每章定义：
 
-1. Clinical problem
-2. Medical answer or hypothesis
-3. Evidence that tests it
-4. Clinical meaning
-5. Question handed to the next chapter
+1. 临床问题
+2. 医学回答或假设
+3. 检验它的证据
+4. 临床含义
+5. 交给下一章的问题
 
-Example handoffs:
+衔接示例：
 
 - `充分启动免疫只是第一步，能否转化为更早、更深的肿瘤控制？`
 - `缓解已经出现，这种作用能否持续转化为长期生存？`
 - `长期获益只有在风险可管理时才能落地，如何识别和处理毒性？`
 
-## Storyline prompt
+## 故事线提示词
 
-> Design a causally connected medical presentation storyline for the stated audience and objective. Start from the clinical problem, not product advantages. For each chapter provide the question, medical answer, evidence, clinical meaning, and handoff question. Explain why each chapter must follow the previous one. Remove parallel selling points, repetition, unsupported causal bridges, and chapters that do not advance the audience's reasoning.
+> 为给定的受众与目标设计一条因果连贯的医学演示故事线。从临床问题出发，而不是从产品优势出发。每章给出问题、医学回答、证据、临床含义与衔接问题，并说明每章为何必须承接上一章。删除并列卖点、重复、无依据的因果桥接，以及不推进受众推理的章节。
 
-## Storyline stress-test prompt
+## 故事线压力测试提示词
 
-> Stress-test this storyline. For each chapter ask: What problem does it solve? Why must it appear here? Does its evidence answer its title? What new question does it create? Identify parallel modules, logical jumps, repeated claims, and product claims introduced before the clinical need is established. Reorder or rewrite transitions rather than merely polishing wording.
+> 压力测试这条故事线。对每章追问：它解决什么问题？为什么必须出现在这里？它的证据是否回答它的标题？它引出了什么新问题？找出并列模块、逻辑跳跃、重复论断，以及在临床需求尚未确立之前就引入的产品声明。改写或重排衔接段落，而不是只润色措辞。
 
-## Slide blueprint schema
+## 幻灯片蓝图 schema
 
-| Field | Requirement |
+| 字段 | 要求 |
 |---|---|
-| Slide purpose | One communication task |
-| Title | Question or evidence-matched conclusion |
-| Key claim | One primary claim |
-| Evidence/visual | Exact study, chart, diagram, or table |
-| Interpretation | What the evidence means; limits go to speaker notes or backup slides per [evidence-and-claims.md](evidence-and-claims.md#forbidden-slide-wording) |
-| Clinical meaning | Relevance to decision or understanding |
-| Transition | Link from previous and question for next |
-| Source | Claim-source locator |
+| 幻灯片目的 | 一个沟通任务 |
+| 标题 | 问句或与证据匹配的结论 |
+| 核心论断 | 一条主要论断 |
+| 证据/视觉 | 确切的研究、图表、示意图或表格 |
+| 解读 | 证据意味着什么；局限按 [evidence-and-claims.md](evidence-and-claims.md#幻灯片禁用措辞) 放进演讲者备注或备用页 |
+| 临床含义 | 对决策或理解的意义 |
+| 过渡 | 与上一页的衔接及给下一页的问题 |
+| 来源 | 论断-来源定位 |
 
-## Blueprint prompt
+## 蓝图提示词
 
-> Convert the approved storyline into a slide blueprint. For every slide provide purpose, title, one key claim, evidence/visual, interpretation, clinical meaning, transition, and source. Keep one primary task per slide. Split overloaded pages, remove pages that do not move the story, and ensure title, evidence, interpretation, and takeaway express the same level of certainty.
+> 把已批准的故事线转为幻灯片蓝图。每页给出目的、标题、一条核心论断、证据/视觉、解读、临床含义、过渡与来源。每页保持一个主要任务。拆解过载页面，删除不推进故事的页面，确保标题、证据、解读与要点表达同等程度的确定性。
 
-## Medical copy prompt
+## 医学文案提示词
 
-> Write concise, presentation-ready medical copy from the approved blueprint. Preserve population, setting, key statistic, and necessary qualification. Use natural professional language, not academic paragraphs or slogans. Do not add conclusions absent from the source. Carry the strength of exploratory, real-world, or mechanistic evidence with a design label (exploratory, post hoc, mechanistic, real-world), never with hedging or disclaimers; obey the forbidden-wording list. Return title, body copy, takeaway, and citation text.
-
+> 根据已批准的蓝图撰写简洁、可直接上片的医学文案。保留人群、情境、关键统计量与必要限定。使用自然的专业语言，不写学术段落或口号。不添加来源中没有的结论。探索性、真实世界或机制性证据的强度用设计标签（探索性、事后、机制、真实世界）表达，绝不用对冲措辞或免责声明；遵守禁用措辞清单。返回标题、正文、要点与引用文本。

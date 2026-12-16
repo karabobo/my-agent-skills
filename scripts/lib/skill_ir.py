@@ -5,8 +5,7 @@ The IR is the single contract between the canonical ``skills/`` tree and every
 rendered target. A renderer never re-parses YAML; it only reads fields from
 this record, so adding a target never means touching the parser.
 
-Mirrors the bigpowers Parse->IR->Render architecture, reduced to the fields
-DeepSeek Harness actually consumes.
+The record carries only the fields the target agents actually consume.
 
 Fields
 ------
@@ -147,7 +146,7 @@ def _collect_body(body: str, skill_dir: str) -> tuple[str, list[str]]:
 
     DSH resolves a skill's resources against the skill's base directory, so a
     sibling ``REFERENCE.md`` is legitimate context and is folded into the
-    body the same way bigpowers does it.
+    body.
     """
     extras = sorted(
         path
