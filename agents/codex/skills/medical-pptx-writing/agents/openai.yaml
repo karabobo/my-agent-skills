@@ -1,0 +1,7 @@
+interface:
+  display_name: "医学PPTX AI撰写"
+  short_description: "证据驱动的医学PPTX策划、撰写、设计和制作技能"
+  default_prompt: "使用 $medical-pptx-writing 策划并制作循证、视觉精良、可编辑的医学 PPTX。"
+
+policy:
+  allow_implicit_invocation: true

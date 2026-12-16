@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Render canonical skills for configured agent targets.
 
-The canonical ``skills/`` tree is edited once; this driver fans it out through
-one target adapter per agent, following the bigpowers Parse -> IR -> Render
-model. Generated output must not be hand-edited.
+The canonical ``skills/`` tree is edited once; this driver parses every skill
+into a neutral record and fans it out through one target adapter per agent,
+each writing into its own ``agents/<agent>/`` folder. Generated output must
+not be hand-edited.
 """
 from __future__ import annotations
 import argparse, json, os, shutil, subprocess, sys

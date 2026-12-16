@@ -1,100 +1,100 @@
-# Established Medical PPT Authoring Style
+# 医学 PPT 成熟撰写风格
 
-This reference defines the house narrative and visual grammar for academic medical slide decks. The governing definition is:
+本参考定义学术医学幻灯片的本库叙事与视觉语法。统一定义是：
 
-> **Conclusion-driven, evidence-closed-loop, page-focused, brand-restrained medical persuasion.**
+> **结论驱动、证据闭环、页面聚焦、品牌克制的医学说服。**
 
-## Three narrative modes
+## 三种叙事模式
 
-### Guideline education
+### 指南教育
 
-Use for guideline interpretation and continuing medical education:
+用于指南解读与继续医学教育：
 
-`guideline change -> reason/risk -> treatment-selection framework -> multidimensional evidence -> mechanism reinforcement -> summary`
+`指南变化 -> 原因/风险 -> 治疗选择框架 -> 多维证据 -> 机制强化 -> 总结`
 
-Prioritize logical completeness and traceability.
+优先保证逻辑完整与可追溯。
 
-### Value anchor
+### 价值锚定
 
-Use for short persuasive talks, milestones, or product-value communication:
+用于简短的说服性演讲、里程碑或产品价值沟通：
 
-`establish the decisive value -> challenge the adequacy of surrogate/prior strategies -> expose the unmet gap -> introduce the product turning point -> validate across the disease course -> branded close`
+`确立决定性价值 -> 质疑替代/既往策略的充分性 -> 揭示未满足缺口 -> 引出产品转折点 -> 贯穿疾病全程的验证 -> 品牌收尾`
 
-Prioritize one memorable value anchor and a controlled dramatic turn.
+优先一个令人难忘的价值锚和一个受控的戏剧性转折。
 
-### Clinical evidence chain
+### 临床证据链
 
-Use for regimen education, efficacy modules, and launch/post-launch scientific communication:
+用于方案教育、疗效模块与上市前/后科学沟通：
 
-`unmet need -> approval/guideline position -> scientific rationale -> pivotal trial -> relevant population data -> safety -> use -> summary`
+`未满足需求 -> 获批/指南地位 -> 科学依据 -> 关键试验 -> 相关人群数据 -> 安全性 -> 应用 -> 总结`
 
-Prioritize continuity across mechanism, efficacy, safety, and clinical application.
+优先机制、疗效、安全性与临床应用之间的连贯。
 
-## Page grammar
+## 页面语法
 
-Every evidence page should normally contain:
+每张证据页通常应包含：
 
-1. a spoken conclusion title;
-2. one or two complementary evidence modules;
-3. directly labelled key values, effect estimates, confidence intervals, P values, timepoints, or maturity when material;
-4. a short interpretation translating statistics into clinical meaning;
-5. compact references and only indispensable qualifications.
+1. 可口语化的结论标题；
+2. 一到两个互补的证据模块；
+3. 直接标注的关键数值、效应估计、置信区间、P 值、时间点或成熟度（如重要）；
+4. 一句把统计量转化为临床意义的简短解读；
+5. 紧凑的参考文献，以及仅必不可少的限定语。
 
-The audience should not need to infer the message by reading the chart alone.
+观众不应只靠读图才能推断信息。
 
-## Conclusion-title patterns
+## 结论标题句式
 
-- Guideline change: `[guideline/year] + recommends/emphasizes/adjusts + [strategy] + [clinical consequence]`
-- Risk: `[exposure/therapy] + increases/does not increase/reduces + [specific risk] + [population]`
-- Efficacy: `[regimen] + in [population/setting] + improves [endpoint] to/by [value]`
-- Turning point: `Prior strategies have not resolved [gap]; [new approach] achieves [verified value]`
-- Comparison: `Compared with [control], [regimen] improves [endpoint], with [clinical interpretation]`
-- Clinical meaning: `[evidence result] supports [patient selection/management/long-term strategy]`
+- 指南变化：`[指南/年份] + 推荐/强调/调整 + [策略] + [临床后果]`
+- 风险：`[暴露/治疗] + 增加/不增加/降低 + [具体风险] + [人群]`
+- 疗效：`[方案] + 在 [人群/情境] 中 + 将 [终点] 提升至/提升 [数值]`
+- 转折点：`既往策略未能解决 [缺口]；[新方法] 实现了 [经核实的价值]`
+- 对比：`与 [对照] 相比，[方案] 改善 [终点]，具有 [临床解读]`
+- 临床意义：`[证据结果] 支持 [患者选择/管理/长期策略]`
 
-Rules:
+规则：
 
-- one claim per title;
-- at most two lines: ≤20 Chinese characters or ≤15 English words (the title rules in `SKILL.md` and `page-kit.md` govern);
-- retain the decisive subject, population/setting, direction, endpoint, and key number;
-- shorten or split before reducing title size;
-- question titles are transitions and must be explicitly answered later.
+- 每个标题一个论断；
+- 最多两行：中文 ≤20 字或英文 ≤15 词（以 `SKILL.md` 与 `page-kit.md` 的标题规则为准）；
+- 保留决定性主语、人群/情境、方向、终点与关键数字；
+- 先缩短或拆页，再考虑缩小标题字号；
+- 问句标题是过渡，必须在后文明确回答。
 
-## Evidence and brand balance
+## 证据与品牌的平衡
 
-- Covers, chapter dividers, and closing pages may use memorable emotional language.
-- Evidence pages use auditable medical language and restrained emphasis.
-- Use at most one emotional phrase per page.
-- `first`, `only`, `preferred`, `cornerstone`, and similar claims require prior internal verification of scope, date, population, geography, and comparator.
-- Do not show internal evidence-status labels, reviewer comments, or wording-downgrade explanations in audience-facing result boxes.
-- Put detailed limitations in speaker notes or backup slides unless a short qualification is necessary to prevent material misunderstanding.
+- 封面、章节页与结尾页可以使用令人印象深刻的情绪化语言。
+- 证据页使用可审计的医学语言与克制的强调。
+- 每页至多一个情绪化短语。
+- `首个`、`唯一`、`首选`、`基石` 之类声明须事先内部核实范围、日期、人群、地区与对照。
+- 面向观众的结果框中不显示内部证据状态标签、审稿意见或降级措辞的说明。
+- 详细局限放在演讲者备注或备用页，除非需要一句简短限定来防止重大误读。
 
-## Visual signature
+## 视觉签名
 
-- 16:9, predominantly white evidence pages;
-- fixed title zone, central evidence area, and compact clinical conclusion/source area;
-- one primary brand color, one dark anchor, neutral greys, and one controlled warning color;
-- stable treatment-arm colors across the deck;
-- one visual center and a predictable reading path;
-- direct chart labels and a one-sentence data translation;
-- directory and summary mirror one another.
+- 16:9，证据页以白底为主；
+- 固定的标题区、中央证据区与紧凑的临床结论/来源区；
+- 一个主品牌色、一个深色锚点、中性灰与一个受控的警示色；
+- 全篇治疗组颜色稳定；
+- 一个视觉中心，可预期的阅读路径；
+- 图表直接标注，一句数据转译；
+- 目录与总结相互呼应。
 
-## Anti-patterns
+## 反模式
 
-- copying papers into slides;
-- parallel lists of selling points without causal connection;
-- unresolved promises made in the directory or transition slides;
-- whole-slide screenshots covering stale editable objects;
-- tiny citations used to solve overcrowding;
-- observational associations written as causality;
-- unsupported cross-trial superiority;
-- repeated superlatives on the same page;
-- inconsistent study names, abbreviations, units, punctuation, or drug naming;
-- a summary page that introduces new evidence.
+- 把论文照搬上幻灯片；
+- 没有因果联系的并列卖点清单；
+- 目录或过渡页许下却未兑现的承诺；
+- 整页截图覆盖过时的可编辑对象；
+- 用极小字号引用解决拥挤；
+- 把观察性关联写成因果；
+- 无依据的跨试验优效结论；
+- 同页反复使用最高级；
+- 研究名称、缩写、单位、标点或药名不一致；
+- 总结页引入新证据。
 
-## Title-only storyline test
+## 只读标题的故事线测试
 
-Before layout, read the slide titles in sequence. A qualified listener should be able to reconstruct:
+排版前按顺序读幻灯片标题。合格的听众应能重建：
 
-`why this matters -> what remains unresolved -> what medical answer is proposed -> what evidence validates it -> what it means for practice -> how the story closes`
+`为何重要 -> 尚有何未解决 -> 提出了什么医学回答 -> 什么证据验证了它 -> 对实践意味着什么 -> 故事如何收束`
 
-If the titles read like topic labels or a research list, rewrite the storyline before designing.
+若标题读起来像主题标签或研究清单，先重写故事线再设计版式。

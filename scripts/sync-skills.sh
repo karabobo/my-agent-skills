@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 #
-# sync-skills.sh — render canonical skills for configured agent targets.
+# sync-skills.sh — render canonical skills into each agent's folder.
 #
-# The canonical tree in skills/ is the source of truth. This wrapper dispatches
-# the Parse -> IR -> Render pipeline; generated target trees are never edited.
+# The canonical tree in skills/ is the source of truth; every rendered agent
+# tree lives in its own folder under agents/<agent>/ and is regenerated, never
+# hand-edited.
 #
 # Usage:
 #   scripts/sync-skills.sh                    # render DSH + validate/index
@@ -68,7 +69,7 @@ main() {
     index=$((index + 1))
   done
   if [[ $check_only -eq 0 && ( "$target" == "dsh" || "$target" == "all" ) ]]; then
-    local dsh_root="$REPO_ROOT/.dsh/skills"
+    local dsh_root="$REPO_ROOT/agents/dsh/skills"
     if [[ "$target" == "dsh" && -n "$output_override" ]]; then
       dsh_root="$output_override"
     fi

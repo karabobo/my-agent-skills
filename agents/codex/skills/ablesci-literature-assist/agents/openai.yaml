@@ -1,0 +1,4 @@
+interface:
+  display_name: "科研通文献求助"
+  short_description: "科研通英文文献求助、下载与PDF校验流程助手"
+  default_prompt: "使用 $ablesci-literature-assist 在科研通提交缺失的英文 DOI 文献求助，并安全下载已采纳的 PDF。"

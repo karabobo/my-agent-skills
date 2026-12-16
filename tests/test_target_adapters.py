@@ -38,8 +38,25 @@ class TestTargetAdapters(unittest.TestCase):
         from sync_skills import load_targets
         targets = load_targets()
         self.assertIn("antigravity", targets)
-        self.assertEqual(targets["antigravity"]["output"], ".agents/skills")
+        self.assertEqual(targets["antigravity"]["output"], "agents/antigravity/skills")
         self.assertEqual(targets["antigravity"]["install_root"], "~/.gemini/config/skills")
+
+    def test_every_target_has_its_own_visible_agent_folder(self):
+        from sync_skills import load_targets
+        targets = load_targets()
+        self.assertEqual(
+            sorted(t["output"].split("/")[1] for t in targets.values()),
+            sorted(targets),
+        )
+        for name, spec in targets.items():
+            for key in ("output", "prompt_output"):
+                value = spec.get(key)
+                if not value:
+                    continue
+                self.assertTrue(value.startswith(f"agents/{name}/"), f"{name}.{key}={value}")
+                self.assertFalse(value.startswith("."), value)
+        for hidden in (".agents", ".codex", ".cursor", ".dsh", ".cline", ".gemini", ".pi"):
+            self.assertNotIn(hidden, open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read())
 
         out = os.path.join(self.tmp.name, "antigravity-clean")
         get_adapter("antigravity").render_all([self.record], out)

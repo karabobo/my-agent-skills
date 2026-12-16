@@ -1,73 +1,67 @@
 ---
 name: medical-pptx-writing
-description: "策划、撰写、设计并生成循证医学 PPTX 幻灯片（医学教育、疾病科普、产品培训、临床试验解读、机制、指南与安全性管理）：结论标题、因果故事线、论断可追溯、原生矢量可编辑. / Plan, write, design and produce evidence-based, editable vector-first medical PowerPoint decks (medical/disease education, product training, trial readout, mechanism, guidelines, safety) with causal storyline and traceable claims."
-whenToUse: "用户要求新建、改写、重构或美化循证医学 PPTX（学术汇报、产品培训、临床研究解读、机制、指南解读），或按本库版式规范修复幻灯片时使用。 / Use when planning, authoring, redesigning, or repairing an editable, evidence-based medical PowerPoint (.pptx) deck."
+description: "策划、撰写、设计并生成循证医学 PPTX 幻灯片（医学教育、疾病科普、产品培训、临床试验解读、机制、指南与安全性管理）：结论标题、因果故事线、论断可追溯、原生矢量可编辑。"
+whenToUse: "用户要求新建、改写、重构或美化循证医学 PPTX（学术汇报、产品培训、临床研究解读、机制、指南解读），或按本库版式规范修复幻灯片时使用。"
 ---
 
-# Medical PPTX Writing / 循证医学 PPTX 撰写与制作
+# 循证医学 PPTX 撰写与制作
 
-## 中文摘要
+以受控的循证流程制作医学幻灯片（**结论驱动、证据闭环、页面聚焦、品牌克制**）：
 
-以受控的循证流程（简报 → 论断台账 → 因果故事线 → 页面蓝图 → 医学文案 → `build_deck.py` 构建可编辑 PPTX → `pptx_text_audit.py` 与 `pptx_render_qa.py` 双重质检）制作医学幻灯片。版式细则、客户模板三级优先级、三段式备注配方、原图署名与病例去标识以 `references/house-rules.md` 为唯一真源；禁用对冲词与设计标签替代表见 `references/evidence-and-claims.md`；术语与统计格式见 `references/terminology.md`。
+`简报 -> 证据与论断台账 -> 因果故事线 -> 页面蓝图 -> 医学文案 -> build_deck.py / 可编辑 PPTX -> 文本审计与渲染质检 -> 交付`
 
-## English
+## 参考与脚本调度
 
-Create medical presentations as a controlled authoring workflow (**conclusion-driven, evidence-closed-loop, page-focused, brand-restrained medical persuasion**):
+只加载当前步骤需要的参考文件；脚本能强制执行的规则，不靠记忆：
 
-`Brief -> evidence & claim ledger -> causal storyline -> slide blueprint -> medical copy -> build_deck.py / editable PPTX -> audit & render QA -> delivery`
-
-### Reference & Script Dispatch
-
-Load only the reference needed for the current step; never rely on memory when a script can enforce the rule:
-
-| Step / Need | Authoritative Reference / Script |
+| 步骤 / 需求 | 权威参考 / 脚本 |
 |---|---|
-| Layout rules, template precedence, speaker notes, figure credits | [references/house-rules.md](references/house-rules.md) |
-| Starter `.pptx` or JSON-blueprint `.pptx` generation | `python3 scripts/build_deck.py --starter starter.pptx` or `--spec blueprint.json --output deck.pptx` (`assets/layouts.json`, `assets/blueprint.schema.json`) |
-| 13 page skeletons, MBB action titles, numeric triads | [references/page-kit.md](references/page-kit.md) |
-| Evidence hierarchy, claim ledger, banned wording & design-label substitutions | [references/evidence-and-claims.md](references/evidence-and-claims.md) |
-| Causal chapter chain, narrative modes & blueprint schema | [references/storyline-and-blueprint.md](references/storyline-and-blueprint.md), [references/authoring-style-dna.md](references/authoring-style-dna.md) |
-| Drug/INN naming, abbreviations, unit spacing, *P* / CI notation | [references/terminology.md](references/terminology.md) |
-| Native charts, mechanism vectors, `python-pptx` / OOXML patterns | [references/visual-and-editable-production.md](references/visual-and-editable-production.md) |
-| House-rules linter (lang, whole-pt sizes, `noGrp`, CI, superscripts, banned copy, refs) | `python3 scripts/pptx_text_audit.py deck.pptx --json` |
-| Geometry bounds, textfit overflow, PDF font fallback & clipped-text QA | `python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --require-render --json` ([references/delivery-and-qa.md](references/delivery-and-qa.md)) |
+| 版式规则、模板优先级、演讲者备注、原图署名 | [references/house-rules.md](references/house-rules.md) |
+| 起始 `.pptx` 或 JSON 蓝图生成 `.pptx` | `python3 scripts/build_deck.py --starter starter.pptx` 或 `--spec blueprint.json --output deck.pptx`（`assets/layouts.json`、`assets/blueprint.schema.json`） |
+| 13 种页面骨架、MBB 行动标题、数字三件套 | [references/page-kit.md](references/page-kit.md) |
+| 证据等级、论断台账、禁用措辞与设计标签替代表 | [references/evidence-and-claims.md](references/evidence-and-claims.md) |
+| 因果章节链、叙事模式与蓝图 schema | [references/storyline-and-blueprint.md](references/storyline-and-blueprint.md)、[references/authoring-style-dna.md](references/authoring-style-dna.md) |
+| 药物/INN 命名、缩写、单位空格、*P* / CI 写法 | [references/terminology.md](references/terminology.md) |
+| 原生图表、机制矢量、`python-pptx` / OOXML 模式 | [references/visual-and-editable-production.md](references/visual-and-editable-production.md) |
+| 版式规则检查（语言、整数字号、`noGrp`、CI、上标、禁用文案、参考文献） | `python3 scripts/pptx_text_audit.py deck.pptx --json` |
+| 几何边界、文本溢出、PDF 字体回退与截断质检 | `python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --require-render --json`（[references/delivery-and-qa.md](references/delivery-and-qa.md)） |
 
-When Codex `presentations` / `pdf` companion skills are installed, follow them alongside these scripts; on other runtimes use `scripts/build_deck.py` (or `python-pptx`), LibreOffice `soffice --headless --convert-to pdf`, and `scripts/pptx_render_qa.py`.
+安装了 Codex 的 `presentations` / `pdf` 伴随 skill 时，与这些脚本一并遵循；其他运行环境使用 `scripts/build_deck.py`（或 `python-pptx`）、LibreOffice `soffice --headless --convert-to pdf` 以及 `scripts/pptx_render_qa.py`。
 
-### House-Rules Summary (full spec in [references/house-rules.md](references/house-rules.md))
+## 版式规则速查（规范：[references/house-rules.md](references/house-rules.md)；由 `pptx_text_audit.py` 强制）
 
-- **Template precedence (3 tiers):** (1) Medical accuracy, slide-canvas banned wording, zero `noGrp` locks, per-run `lang`, whole-point sizes (`>= 7 pt`), and patient de-identification **always apply**. (2) A user-supplied client/congress VI template overrides master grid, palette, logos, fixed footer zones, and locked VI fonts (`--allow-template-fonts`, deviations listed at delivery). (3) Everywhere else, the defaults below govern.
-- **No grouping locks:** never emit `noGrp="1"` (`noGrp` / 禁止组合) or lock flags; do not group or ungroup objects unprompted.
-- **Typography:** `微软雅黑` (Microsoft YaHei) for East Asian (`<a:ea/>`) and `Arial` for Latin/CS (`<a:latin/>`, `<a:cs/>`) in `theme1.xml` and on runs — never leave inherited Calibri/等线 or add a third typeface.
-- **Font size is decided when the text is written, in whole points:** choose from `7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32` pt; never use auto-fit shrink or scale boxes. **Title size:** `24 pt` default inside a `20–32 pt` band (floor `20 pt`).
-- **Proofing language on every run at creation:** set `lang="zh-CN"` on CJK runs and `lang="en-US"` on Latin runs (across slides, notes, layouts, masters, charts, diagrams, and fields), add matching `<a:endParaRPr>`, and clear stale `err="1"`. Confirm `missing_lang=0 wrong_lang=0 err_flags=0 non_integer_sizes=0` via `pptx_text_audit.py`.
-- **Confidence intervals take English square brackets:** `68% [95% CI 52–81]`, `HR 0.62 [95% CI 0.48–0.80]`; brackets wrap the interval only and appear nowhere else in slide copy.
-- **Citation markers are bare superscript numerals** placed **before** sentence-ending punctuation (`中位 OS 达到 21.9 个月^1,3。`, `baseline="30000"`, one size step down); never `[1]` or `(1)` or after `。`/`.`.
-- **Bottom-left reference box:** one single editable text box per slide at `8 pt` default (`7 pt` floor) in standard NLM short style matching EndNote's `nlm_short.ens` — **no DOI, URL, access date, or filler** (`在线查看`, `查看原文`, `Available from:`).
-- **No defensive hedging, no disclaimers, no extrapolation on slides:** enforce the banned-wording list and design-label substitution table in [references/evidence-and-claims.md](references/evidence-and-claims.md#forbidden-slide-wording). Put boundaries in 3-part speaker notes (`【口播要点】` / `【证据边界与局限】` / `【原始出处定位】`) or backup slides.
-- **Clinical images & published figures:** confirm patient de-identification on clinical/imaging assets; add one `8–9 pt` `Adapted from Author Year^N` credit beneath reproduced published figures.
+- **模板优先级（三级）：**(1) 医学准确性、幻灯片禁用措辞、零 `noGrp` 锁、逐 run 的 `lang`、整数字号（`>= 7 pt`）、患者去标识始终适用；(2) 客户/大会 VI 模板覆盖网格、配色、logo、页脚与 VI 字体（`--allow-template-fonts`，偏离项在交付时列出）；(3) 否则以下默认值生效。
+- **禁止组合锁：** 不输出任何 `noGrp="1"`（`noGrp` / 禁止组合），组合状态交给用户自己决定。
+- **字体：** `theme1.xml` 与各 run 上使用 `微软雅黑`（东亚）+ `Arial`（拉丁/CS），不引入第三种字体。
+- **字号在写文字时就确定**，取整数磅值 `7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32` pt。标题：默认 `24 pt`，范围 `20–32 pt`，下限 `20 pt`。
+- **创建 run 时即设校对语言：** 中文用 `lang="zh-CN"`，拉丁字符用 `lang="en-US"`，与 `<a:endParaRPr>` 一致，清除残留的 `err="1"`。目标：`missing_lang=0 wrong_lang=0 err_flags=0 non_integer_sizes=0`。
+- **置信区间用英文方括号夹住区间本身：** `68% [95% CI 52–81]`、`HR 0.62 [95% CI 0.48–0.80]`；方括号只包区间。
+- **引用标记为纯数字上标**，放在句末标点**之前**（`中位 OS 达到 21.9 个月^1,3。`，`baseline="30000"`，字号比正文低一档），不用 `[1]`/`(1)`。
+- **左下角参考文献框：** 每页一个可编辑文本框，默认 `8 pt`（下限 `7 pt`），NLM 简式（`nlm_short.ens`），不写 DOI、网址、访问日期或填充语（`在线查看`、`查看原文`、`Available from:`）。
+- **幻灯片上不对冲、不写免责声明、不外推：** 禁用措辞清单与设计标签替代表见 [references/evidence-and-claims.md](references/evidence-and-claims.md#幻灯片禁用措辞)；边界写进三段式演讲者备注（`【口播要点】` / `【证据边界与局限】` / `【原始出处定位】`）或备用页。
+- **临床图像与已发表图片：** 确认患者去标识；转载图下方加一条 `8–9 pt` 的 `Adapted from Author Year^N` 署名。
 
-## Page recipes
+## 页面配方
 
-Pick the page type from [references/page-kit.md](references/page-kit.md) and zone coordinates from `assets/layouts.json` (`3–15.5%` title, `16.5–75%` evidence/callout, `77–85%` clinical meaning, `86–95%` reference box, `5%` safe margin; one visual centre per page).
+页型从 [references/page-kit.md](references/page-kit.md) 选取，分区坐标取自 `assets/layouts.json`（标题 `3–15.5%`、证据/标注 `16.5–75%`、临床含义 `77–85%`、参考文献框 `86–95%`、安全边距 `5%`；每页一个视觉中心）。
 
-**Title rules.** Every evidence-page title is a complete sentence stating the conclusion (subject + verb + result + key number), in active voice, at most two lines (`15 words` in English, `20 characters` in Chinese). Cover, section-divider (question), and mechanism titles follow the length and voice rules without forcing a number. Reading the titles alone in sequence must reproduce the whole argument. When a title does not fit, split the slide; never shrink the font, compress leading, or truncate the claim.
+**标题规则。** 每个证据页的标题都是陈述结论的完整句子（主语 + 动词 + 结果 + 关键数字），主动语态，最多两行（英文 `15 words`，中文 `20 characters`）。封面、章节页（问句）与机制页的标题遵守长度与语态规则，但不强制带数字。按顺序只读标题，必须能复述整个论证。标题放不下就拆页，永不缩小字号、压缩行距或截断论断。
 
-## Workflow
+## 工作流程
 
-1. **Define the brief:** disease, indication/line/geography, audience, objective, length, data cutoff, label version, compliance boundary, and any supplied template/source package.
-2. **Frame medical questions:** map the clinical questions the audience must resolve and the evidence type each requires.
-3. **Build evidence map & claim ledger:** prioritize labels -> pivotal trials/supplements -> follow-up -> guidelines -> reviews -> RWE ([references/evidence-and-claims.md](references/evidence-and-claims.md)); mark unverified fields `尚未确认`.
-4. **Design causal storyline:** `clinical problem -> limitation of current care -> rationale -> clinical validation -> clinical meaning -> safe application` ([references/storyline-and-blueprint.md](references/storyline-and-blueprint.md)).
-5. **Create slide blueprint:** one job per slide; write and stress-test all titles consecutively before layout; mirror directory and summary without adding new evidence in the summary.
-6. **Write medical copy & 3-part speaker notes:** conclusion -> number triad -> clinical meaning; express evidence tier via design labels (`探索性分析中`, `事后分析显示`), following [references/terminology.md](references/terminology.md).
-7. **Set visual system:** lock palette, treatment-arm colors, hierarchy, and master/layout mapping before building slides.
-8. **Build editable vector-first PPTX:** start from `scripts/build_deck.py` (`--starter` or `--spec`, which supports text, native editable `table`s, and aspect-fit `image`s with `Adapted from` credits); when adding complex native charts via `python-pptx`, run `pptx_text_audit.py --fix --in-place` afterward to stamp chart `lang` and ladder sizes ([references/visual-and-editable-production.md](references/visual-and-editable-production.md)).
-9. **Audit text & house rules:** run `python3 scripts/pptx_text_audit.py deck.pptx --json` and resolve every error before rendering.
-10. **Render & verify visually:** run `python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --require-render --json` and inspect every rendered slide at full size ([references/delivery-and-qa.md](references/delivery-and-qa.md)).
+1. **确定简报：** 疾病、适应症/线数/地区、受众、目标、篇幅、数据截止、标签版本、合规边界，以及提供的模板/来源包。
+2. **梳理医学问题：** 列出受众必须解决的临床问题，以及每个问题需要的证据类型。
+3. **建立证据图谱与论断台账：** 优先级为 说明书 -> 关键试验/补充材料 -> 随访更新 -> 指南 -> 综述 -> 真实世界证据（[references/evidence-and-claims.md](references/evidence-and-claims.md)）；未核实字段标 `尚未确认`。
+4. **设计因果故事线：** `临床问题 -> 现有治疗的局限 -> 机制依据 -> 临床验证 -> 临床意义 -> 安全应用`（[references/storyline-and-blueprint.md](references/storyline-and-blueprint.md)）。
+5. **创建页面蓝图：** 一页一个任务；排版前先连续写出并压力测试全部标题；目录与总结相互呼应，总结页不引入新证据。
+6. **撰写医学文案与三段式演讲者备注：** 结论 -> 数字三件套 -> 临床含义；用设计标签（`探索性分析中`、`事后分析显示`）表达证据等级，遵循 [references/terminology.md](references/terminology.md)。
+7. **设定视觉系统：** 建页前先锁定配色、治疗组颜色、层级与母版/版式映射。
+8. **构建原生矢量优先的可编辑 PPTX：** 以 `scripts/build_deck.py` 起步（`--starter` 或 `--spec`，支持文本、原生可编辑 `table`，以及带 `Adapted from` 署名的等比适配 `image`）；用 `python-pptx` 追加复杂原生图表后，运行 `pptx_text_audit.py --fix --in-place` 为图表 run 补上 `lang` 与阶梯字号（[references/visual-and-editable-production.md](references/visual-and-editable-production.md)）。
+9. **审计文本与版式规则：** 运行 `python3 scripts/pptx_text_audit.py deck.pptx --json`，渲染前解决全部错误。
+10. **渲染并目视验证：** 运行 `python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --require-render --json`，并逐页以原始尺寸检查渲染结果（[references/delivery-and-qa.md](references/delivery-and-qa.md)）。
 
-## Stage gates & Deliverables
+## 阶段闸门与交付物
 
-Do not pass a gate with an unresolved defect: **(1) Evidence gate** (every claim sourced) -> **(2) Storyline gate** (causal chain & handoffs intact) -> **(3) Blueprint gate** (titles alone tell the story) -> **(4) Medical & terminology gate** (copy matches evidence strength; zero banned phrases) -> **(5) Editability & linter gate** (`pptx_text_audit.py` reports `ok=true`) -> **(6) Visual & render gate** (`pptx_render_qa.py --require-render` reports `ok=true` and full-size slide inspection passes).
+存在未解决缺陷时不得过闸：**(1) 证据闸门**（每条论断都有出处）-> **(2) 故事线闸门**（因果链与章节衔接完整）-> **(3) 蓝图闸门**（只读标题就能讲完故事）-> **(4) 医学与术语闸门**（文案与证据强度相符；零禁用措辞）-> **(5) 可编辑性与检查器闸门**（`pptx_text_audit.py` 报告 `ok=true`）-> **(6) 视觉与渲染闸门**（`pptx_render_qa.py --require-render` 报告 `ok=true`，且全尺寸逐页检查通过）。
 
-Deliver as scoped: editable `.pptx`, rendered `.pdf`, source manifest, claim ledger, storyline/blueprint, data cutoff/version note, template-deviation note (if any), and list of any intentionally rasterized assets.
+按约定范围交付：可编辑 `.pptx`、渲染 `.pdf`、来源清单、论断台账、故事线/蓝图、数据截止/版本说明、模板偏离说明（如有），以及有意栅格化的素材清单。

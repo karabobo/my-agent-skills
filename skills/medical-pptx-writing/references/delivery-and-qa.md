@@ -1,43 +1,42 @@
-# Delivery and Quality Gates
+# 交付与质量闸门
 
-## Separate review passes
+## 分开的评审环节
 
-1. **Medical:** concept, population, endpoint, statistics, source support, evidence boundary.
-2. **Editorial:** terminology, grammar, translation, abbreviations, units, numerical consistency.
-3. **Compliance:** label scope, unsupported superiority, absolute language, exploratory promotion, confidentiality.
-4. **Visual:** hierarchy, readability, truthfulness, alignment, consistency, source readability.
-5. **Editability:** native objects, chart data, tables, mechanisms, master/layout use, absence of flattening.
+1. **医学：** 概念、人群、终点、统计、来源支持、证据边界。
+2. **编辑：** 术语、语法、翻译、缩写、单位、数值一致性。
+3. **合规：** 说明书范围、无依据的优效声明、绝对化措辞、探索性结果升格、保密性。
+4. **视觉：** 层级、可读性、真实性、对齐、一致性、来源可读性。
+5. **可编辑性：** 原生对象、图表数据、表格、机制图、母版/版式使用、无压平。
 
-## Render verification
+## 渲染验证
 
-1. Run the house-rules and text-hygiene linter:
-   `python3 scripts/pptx_text_audit.py deck.pptx --json` (must return `"ok": true`).
-2. Run geometry, textfit-overflow, font-fallback, PDF text-clipping reconciliation, and slide rasterization QA:
-   `python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --require-render --json` (must return `"ok": true`).
-3. Inspect every rendered slide image at full size; use a montage only for cross-slide flow and palette consistency.
-4. Confirm speaker notes follow the 3-part recipe (`【口播要点】` / `【证据边界与局限】` / `【原始出处定位】`) and any template-driven deviations are listed.
-5. Re-run both QA scripts and recheck any slide modified after the last render.
+1. 运行版式规则与文本卫生检查器：
+   `python3 scripts/pptx_text_audit.py deck.pptx --json`（必须返回 `"ok": true`）。
+2. 运行几何、文本溢出、字体回退、PDF 文本截断对账与幻灯片栅格化质检：
+   `python3 scripts/pptx_render_qa.py deck.pptx --out-dir qa_render --require-render --json`（必须返回 `"ok": true`）。
+3. 以原始尺寸逐张检查渲染图；拼图只用于看跨页流程与配色一致性。
+4. 确认演讲者备注遵循三段式配方（`【口播要点】` / `【证据边界与局限】` / `【原始出处定位】`），且模板导致的偏离已列出。
+5. 重新运行两个质检脚本，并复查上次渲染后改动过的任何页面。
 
-Check:
+检查：
 
-- clipping, overlap, overflow, wrapping, missing fonts, broken glyphs;
-- axes, legends, endpoints, denominators, CI, P values, risk tables, and citations;
-- image sharpness, aspect ratio, and crop;
-- consistent master, theme, title positions, spacing, and source format;
-- object editability and source-file availability.
+- 截断、重叠、溢出、换行异常、字体缺失、字形显示异常；
+- 坐标轴、图例、终点、分母、CI、P 值、风险表与引用；
+- 图像清晰度、长宽比与裁剪；
+- 母版、主题、标题位置、间距与来源格式一致；
+- 对象可编辑性与源文件可得性。
 
-## Delivery package
+## 交付包
 
-- editable PPTX;
-- final PDF;
-- evidence/source manifest;
-- claim ledger;
-- storyline or slide blueprint when requested;
-- version and data cutoff;
-- review/change log;
-- list of intentionally rasterized or partially editable components.
+- 可编辑 PPTX；
+- 最终 PDF；
+- 证据/来源清单；
+- 论断台账；
+- 故事线或页面蓝图（按要求）；
+- 版本与数据截止日期；
+- 评审/修改记录；
+- 有意栅格化或仅部分可编辑的组件清单。
 
-## Final QA prompt
+## 最终质检提示词
 
-> Perform final delivery QA on the medical PPTX. Review medical accuracy, wording, compliance boundary, visual integrity, and editability in separate passes. Render every slide and inspect it at full size. Verify axes, labels, denominators, statistics, citations, clipping, overlap, fonts, image quality, master consistency, and whether key content remains editable. Report unresolved evidence or editability limitations; do not claim completion if any requested slide remains unchecked.
-
+> 对这份医学 PPTX 做最终交付质检。分环节审查医学准确性、措辞、合规边界、视觉完整性与可编辑性。渲染每一页并以原始尺寸检查。核对坐标轴、标签、分母、统计量、引用、截断、重叠、字体、图像质量、母版一致性，以及关键内容是否仍可编辑。报告未解决的证据或可编辑性局限；若任何要求的页面仍未检查，不宣称完成。

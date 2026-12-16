@@ -142,11 +142,10 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
             return handle.read()
 
     def test_archive_skills_describe_authorized_scihub_fallback(self):
-        merged = self.read("skills", "literature-source-archive", "SKILL.md")
-        zh = en = merged
+        zh = self.read("skills", "literature-source-archive", "SKILL.md")
         self.assertIn("Sci-Hub", zh)
         self.assertIn("用户已授权", zh)
-        self.assertIn("Authorized Sci-Hub fallback", en)
+        self.assertIn("已授权的 Sci-Hub 兜底", zh)
         # The old blanket prohibition must be gone.
         self.assertNotIn("不使用 Sci-Hub", zh)
 
@@ -171,8 +170,8 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
     def test_pptx_forbids_hedging_and_disclaimers(self):
         pptx = self.read("skills", "medical-pptx-writing", "SKILL.md")
         claims = self.read("skills", "medical-pptx-writing", "references", "evidence-and-claims.md")
-        self.assertIn("No defensive hedging, no disclaimers, no extrapolation", pptx)
-        self.assertIn("## Forbidden slide wording", claims)
+        self.assertIn("幻灯片上不对冲、不写免责声明、不外推", pptx)
+        self.assertIn("## 幻灯片禁用措辞", claims)
         for banned in ("不能证明", "不足以说明", "并非", "而不是", "尚不能", "更准确地说",
                        "仅供参考", "仅供内部使用", "尚需进一步验证", "class effect"):
             self.assertIn(banned, claims)
@@ -181,7 +180,7 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
         pptx = self.read("skills", "medical-pptx-writing", "SKILL.md")
         kit = self.read("skills", "medical-pptx-writing", "references", "page-kit.md")
         self.assertIn("references/page-kit.md", pptx)
-        self.assertIn("## Page recipes", pptx)
+        self.assertIn("## 页面配方", pptx)
         for page in ("封面", "章节页", "疾病负担", "未满足需求", "机制", "关键研究设计",
                      "疗效主图", "亚组与人群", "安全性", "指南与定位", "对比",
                      "临床落地", "总结"):
@@ -191,12 +190,12 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
         self.assertIn("标题怎么写", kit)
         self.assertIn("结论标题", kit)
         self.assertIn("只读标题", kit)
-        self.assertIn("Action titles", kit)
+        self.assertIn("英文页（Action titles）", kit)
         # The five MBB action-title rules and the two hard constraints stay explicit.
         for rule in ("五条硬规则", "完整句子", "15 词", "主动语态", "带数字", "放不下就拆页", "永不缩字号"):
             self.assertIn(rule, kit)
-        for rule in ("**Title rules.**", "complete sentence", "15 words", "active voice",
-                     "never shrink the font"):
+        for rule in ("**标题规则。**", "完整句子", "15 words", "主动语态",
+                     "永不缩小字号"):
             self.assertIn(rule, pptx)
 
     def test_pptx_text_audit(self):
@@ -216,13 +215,13 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
             self.assertIn("pptx_text_audit.py", text)
         self.assertIn('err="1"', skill)
         # Whole-point font sizes are a house rule, not a preference.
-        self.assertIn("Font size is decided when the text is written", skill)
+        self.assertIn("字号在写文字时就确定", skill)
         self.assertIn('run.font._rPr.set("lang"', visual)
         self.assertIn("Pt(14)", visual)
-        self.assertIn("Confidence intervals take English square brackets", skill)
-        self.assertIn("Citation markers are bare superscript numerals", skill)
+        self.assertIn("置信区间用英文方括号夹住区间本身", skill)
+        self.assertIn("引用标记为纯数字上标", skill)
         self.assertIn("英文方括号", page_kit)
-        self.assertIn("Whole points only", visual)
+        self.assertIn("只用整数磅", visual)
         self.assertIn("non_integer_sizes", skill)
 
     def test_pptx_font_and_size_defaults(self):
@@ -242,8 +241,8 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
         self.assertIn("20–32 pt", visual)
         # Authoring style DNA agrees with the <=20 Chinese chars / <=15 English words rule.
         dna = self.read("skills", "medical-pptx-writing", "references", "authoring-style-dna.md")
-        self.assertIn("≤20 Chinese characters", dna)
-        self.assertNotIn("24–36 Chinese characters", dna)
+        self.assertIn("中文 ≤20 字或英文 ≤15 词", dna)
+        self.assertNotIn("24–36 字", dna)
         # Storyline examples do not violate banned wording ("不等于").
         storyline = self.read("skills", "medical-pptx-writing", "references", "storyline-and-blueprint.md")
         self.assertNotIn("不等于", storyline)
@@ -255,11 +254,11 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
             )
         )
         contract = self.read("skills", "medical-reference-workflow", "references", "handoff-contract.md")
-        self.assertIn("## Status values", contract)
+        self.assertIn("## 状态值", contract)
         for field in ("inventory_status", "metadata_status", "endnote_status", "online_status", "ablesci_status", "claim_verdict", "coverage_state"):
             self.assertIn(field, contract)
         claims_ref = self.read("skills", "medical-pptx-writing", "references", "evidence-and-claims.md")
-        self.assertIn("### State evidence strength with the design, not with hedging", claims_ref)
+        self.assertIn("### 用研究设计而不是对冲措辞表达证据强度", claims_ref)
         highlight_skill = self.read("skills", "selective-literature-highlight", "SKILL.md")
         for required in ("npm install", "scripts/highlight_pdf.mjs", "`near`", "`region`", "`occurrence`"):
             self.assertIn(required, highlight_skill)
@@ -267,7 +266,7 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
         for fn in ("export function findOccurrences", "export function selectOccurrences", "--self-test"):
             self.assertIn(fn, highlight_js)
 
-    def test_skills_are_single_bilingual_documents(self):
+    def test_skills_are_single_chinese_documents(self):
         sys.path.insert(0, os.path.join(ROOT, "scripts"))
         from lib.skill_ir import CATALOG_DESCRIPTION_MAX_LENGTH, normalize_description, parse_skill
 
@@ -278,8 +277,8 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
             self.assertFalse(name.endswith(("-zh", "-en")), name)
             skill_path = os.path.join(ROOT, "skills", name, "SKILL.md")
             text = self.read("skills", name, "SKILL.md")
-            self.assertIn("## 中文摘要", text, name)
-            self.assertIn("## English", text, name)
+            self.assertNotIn("## 中文摘要", text, name)
+            self.assertNotIn("## English", text, name)
             self.assertIn(f"name: {name}", text, name)
             record = parse_skill(skill_path)
             self.assertTrue(record.when_to_use, f"{name} missing whenToUse")
@@ -287,6 +286,11 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
                 len(normalize_description(record.when_to_use)),
                 CATALOG_DESCRIPTION_MAX_LENGTH,
                 f"{name} whenToUse exceeds {CATALOG_DESCRIPTION_MAX_LENGTH} chars",
+            )
+            self.assertLessEqual(
+                len(normalize_description(record.description)),
+                CATALOG_DESCRIPTION_MAX_LENGTH,
+                f"{name} description exceeds {CATALOG_DESCRIPTION_MAX_LENGTH} chars",
             )
 
 

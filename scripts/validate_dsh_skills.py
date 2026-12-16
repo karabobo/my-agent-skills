@@ -22,7 +22,7 @@ R7  Every relative path referenced from the body resolves inside the skill
 R8  No leftover Codex-only artifacts (``agents/openai.yaml``).
 
 Usage:
-    python3 scripts/validate_dsh_skills.py            # validate .dsh/skills
+    python3 scripts/validate_dsh_skills.py            # validate agents/dsh/skills
     python3 scripts/validate_dsh_skills.py DIR        # validate another tree
     python3 scripts/validate_dsh_skills.py --strict   # warnings become errors
 """
@@ -198,7 +198,7 @@ def main() -> int:
     parser.add_argument(
         "root",
         nargs="?",
-        default=os.path.join(REPO_ROOT, ".dsh", "skills"),
+        default=os.path.join(REPO_ROOT, "agents", "dsh", "skills"),
         help="skill root to validate",
     )
     parser.add_argument("--strict", action="store_true", help="treat warnings as errors")

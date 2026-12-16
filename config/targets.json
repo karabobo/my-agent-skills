@@ -4,47 +4,47 @@
     "antigravity": {
       "name": "Google Antigravity",
       "adapter": "antigravity",
-      "output": ".agents/skills",
+      "output": "agents/antigravity/skills",
       "install_root": "~/.gemini/config/skills",
       "kind": "skill-directory"
     },
     "dsh": {
       "name": "DeepSeek Harness",
       "adapter": "dsh",
-      "output": ".dsh/skills",
+      "output": "agents/dsh/skills",
       "install_root": "~/.dsh/skills",
       "kind": "skill-directory"
     },
     "codex": {
       "name": "Codex CLI",
       "adapter": "codex",
-      "output": ".codex/skills",
+      "output": "agents/codex/skills",
       "install_root": "~/.codex/skills",
       "kind": "skill-directory"
     },
     "cline": {
       "name": "Cline",
       "adapter": "cline",
-      "output": ".cline/skills",
+      "output": "agents/cline/skills",
       "kind": "skill-directory"
     },
     "cursor": {
       "name": "Cursor",
       "adapter": "cursor",
-      "output": ".cursor/rules",
+      "output": "agents/cursor/rules",
       "kind": "rule-file"
     },
     "gemini": {
       "name": "Gemini CLI",
       "adapter": "gemini",
-      "output": ".gemini/extensions/mycodex-skills/skills",
+      "output": "agents/gemini/skills",
       "kind": "skill-directory"
     },
     "pi": {
       "name": "pi agent",
       "adapter": "pi",
-      "output": ".pi/skills",
-      "prompt_output": ".pi/prompts",
+      "output": "agents/pi/skills",
+      "prompt_output": "agents/pi/prompts",
       "kind": "skill-and-prompt"
     }
   }

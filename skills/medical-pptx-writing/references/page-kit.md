@@ -56,7 +56,7 @@
 
 ### 英文页（Action titles）
 
-Same five rules for English decks. An action title is a complete sentence under 15 words, at most two lines, in active voice, carrying the number on evidence pages, and readable as the whole argument when the titles are read alone. If the title does not fit, split the slide; never shrink the font.
+英文幻灯片同样适用这五条规则：行动标题（action title）是少于 15 词的完整句子，最多两行，主动语态，证据页带数字，并且把标题连起来读就能复述整个论证。标题放不下就拆页，永不缩小字号。
 
 ## 数字三件套
 
