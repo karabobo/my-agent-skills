@@ -34,16 +34,18 @@ skills/                        # canonical source (Codex-flavoured)
   selective-literature-highlight/
 scripts/
   sync_from_codex_skills.sh    # pull new skills from ~/.codex/skills
-  sync-skills.sh               # render + validate + index for DSH
+  sync-skills.sh               # render; validate + index when the target is dsh/all
   sync_skills.py               # the renderer driver
   validate_dsh_skills.py       # DSH contract linter
   generate_skill_index.py      # writes SKILL-INDEX.md
   lib/skill_ir.py              # Parse -> IR (platform-neutral record)
   adapters/dsh.py              # IR -> DSH skill tree
+  adapters/                    # one module per target + registry.py
 tests/
   test_dsh_adapter.py
-  test_target_adapters.py
+  test_medical_pptx.py
   test_skill_scripts.py
+  test_target_adapters.py
 .dsh/skills/                   # GENERATED — the DSH rendering (gitignored)
 SKILL-INDEX.md                 # GENERATED — navigation index (gitignored)
 skills-to-archive.txt
@@ -131,7 +133,7 @@ the rebalance path only fires when a future skill grows past it.
 ```bash
 ./scripts/sync-skills.sh              # render .dsh/skills, validate, reindex
 ./scripts/sync-skills.sh --install    # also install into ~/.dsh/skills
-./scripts/sync-skills.sh --check      # validate only, render nothing
+./scripts/sync-skills.sh --check      # parse canonical skills only, render nothing
 ```
 
 Install roots, in the order DSH resolves duplicates (lower rank wins):
@@ -181,7 +183,7 @@ The pipeline follows the bigpowers pattern: **Parse → IR → Render**.
 - `scripts/lib/skill_ir.py` parses each `SKILL.md` into a `SkillIR` record —
   a platform-neutral dataclass. Frontmatter parsing is a minimal flat-YAML
   reader so the repo needs no dependencies.
-- `scripts/adapters/` contains one renderer per agent target. `dsh.py` applies DeepSeek Harness rules; `codex.py` materializes a Codex-target tree. `registry.py` selects a named adapter, so each target is adapted once and future syncs regenerate it instead of repeatedly editing skill bodies.
+- `scripts/adapters/` contains one renderer per agent target: `dsh.py` (DeepSeek Harness rules), `codex.py`, `cursor.py`, `antigravity.py`, `cline.py`, `gemini.py` and `pi.py`, with `target.py` shared helpers and `registry.py` selecting a named adapter. Each target is adapted once and future syncs regenerate it instead of repeatedly editing skill bodies.
 - Select a target explicitly: `./scripts/sync-skills.sh --target dsh` or `./scripts/sync-skills.sh --target codex --output .agents/codex/skills`. Adding a new agent means adding one adapter module and registering it; the canonical skills and parser remain unchanged.
 
 ## Privacy
