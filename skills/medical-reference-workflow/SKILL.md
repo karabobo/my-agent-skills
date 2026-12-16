@@ -8,21 +8,21 @@ whenToUse: "用户要求串联执行医学 PPT 文献两个及以上阶段（如
 
 ## 中文摘要
 
-统筹 PPT 引文提取 → 题录核实 → 本地 EndNote → 联网获取 → 按需科研通 → 按需论断核对与高亮。只执行用户要求的阶段；“收集 PDF”不等于授权论断核对、发布求助或采纳文件。多阶段共用清单时先读交接契约（含状态值总表与 PDF 命名）；涉及论断核对或高亮时先读证据验收规则。幻灯片版式规则以 `medical-pptx-writing` 为唯一来源。中文文献、会议与网址引用默认由用户自行处理。
+统筹 PPT 引文提取 → 题录核实 → 本地 EndNote → 联网获取 → 按需科研通 → 按需论断核对与高亮。只执行用户要求的阶段。多阶段共用清单时先读交接契约（含状态值总表与 PDF 命名）；涉及论断核对或高亮时先读证据验收规则。幻灯片版式规则以 `medical-pptx-writing` 为唯一来源。中文文献、会议与网址引用默认由用户自行处理。
 
 ## English
 
-Use this when the user asks for the whole chain or for several stages. Invoke component skills only for the stages actually requested; a request to collect PDFs does not itself authorize claim-level review, posting a mutual-aid request, or accepting a submitted file.
+Use this when the user asks for the whole chain or for several stages. Invoke component skills only for the stages actually requested. A request to collect PDFs does not itself authorize claim-level review, posting a mutual-aid request, or accepting a submitted file.
 
 ### Before starting
 
-- When two or more stages exchange a manifest, or when assembling a slide-literature package (including PDF naming), read [references/handoff-contract.md](references/handoff-contract.md) before editing. It separates works, slide occurrences, and claims, defines the allowed status values for every stage, and does not require rebuilding the user's existing spreadsheet.
-- When claim review or highlighting is in scope, read [references/evidence-review.md](references/evidence-review.md) and pass `highlight_mode`, the review scope, and `annotation_policy` to the sub-stages without resetting the user's choice.
-- Verify the named paths and an already-working interpreter first. Diagnose environment failures briefly and report them; never record an environment failure as "literature not found".
+- When two or more stages exchange a manifest, or when assembling a slide-literature package (including PDF naming), read [references/handoff-contract.md](references/handoff-contract.md) before editing. It separates works, slide occurrences, and claims and defines the allowed status values for every stage.
+- When claim review or highlighting is in scope, read [references/evidence-review.md](references/evidence-review.md) and pass `highlight_mode`, the review scope, and `annotation_policy` to the sub-stages unchanged.
+- Verify the named paths and an already-working interpreter first; report environment failures briefly, never as "literature not found".
 
 ### Slide layout
 
-When this workflow produces or repairs slides, `medical-pptx-writing` is the only source of layout, typography, citation-marker, and reference-box rules — read and follow its house rules rather than any summary here. For full deck authoring, hand the deck to that skill.
+For slides this workflow produces or repairs, `medical-pptx-writing` is the only source of layout, typography, citation-marker, and reference-box rules; hand full deck authoring to that skill.
 
 ### Stages
 

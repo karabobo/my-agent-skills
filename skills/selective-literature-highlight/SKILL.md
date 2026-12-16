@@ -31,19 +31,19 @@ node scripts/check_pdf_highlights.mjs --self-test
 
 1. **Verify first.** Match visible PDF title, first author, year, DOI, and article-versus-supplement/version to the citation. Locate the exact result sentence, definition, table cell, figure, or qualifying footnote that addresses the proposition. Record PDF page (1-based), printed page when different, and a short excerpt. If document identity or support is uncertain, record the reason and leave the PDF unhighlighted.
 2. **Key.** Choose the shortest span that lets a reader verify the proposition: typically one result sentence or specific table cells plus any meaning-changing qualifier. Bare numbers without population, denominator, endpoint, or time point are incomplete.
-3. **Concise and restrained.** Place a small number of short, editable native PDF `Highlight` annotations per claim. Never paint whole paragraphs, whole tables, or opaque rectangles, and never mark every occurrence of a number across a page. Keep the original PDF untouched. For scanned pages without a text layer, confirm visible words before placing coordinate-based annotations.
-4. **Visible.** Use a legible, low-opacity highlight (default `[1, 0.85, 0.2]` muted gold at `0.28` opacity) that never obscures text or table rules.
+3. **Concise and restrained.** Place a small number of short, editable native PDF `Highlight` annotations per claim. Avoid whole paragraphs, whole tables, opaque rectangles, and marking every occurrence of a number on a page. The original PDF stays untouched. For scanned pages without a text layer, confirm visible words before placing coordinate-based annotations.
+4. **Visible.** Use a legible, low-opacity highlight (default `[1, 0.85, 0.2]` muted gold at `0.28` opacity) that does not obscure text or table rules; the checker enforces opacity 0.15–0.40, ≤10 highlights and ≤12% quad area per page.
 5. **Check and visually accept.** Run the structural checker and then reopen/render every annotated page at reading size to complete both the semantic and position acceptance passes in [evidence-review.md](../medical-reference-workflow/references/evidence-review.md#two-acceptance-passes). Record `claim_id`, exact claim, work ID, source file/version and SHA-256, PDF/printed page, excerpt/location, `claim_verdict`, `coverage_state`, annotation count, highlighted-copy path, and caveats.
 
 ### Span-Selection Rules
 
 - **Long compound sentences:** highlight only the cited endpoint, its corresponding statistic/interval, and any qualifier that changes the conclusion. Split into one or two short spans when needed and skip unrelated sibling endpoints in the same sentence.
-- **Tables (3-box rule):** mark only the target value cell, the row label (with denominator), and the arm/column header when needed for context; never highlight an entire row or table. Add a separate short highlight on a table footnote only when that footnote changes interpretation.
+- **Tables (3-box rule):** mark only the target value cell, the row label (with denominator), and the arm/column header when needed for context — not an entire row or table. Add a separate short highlight on a table footnote only when that footnote changes interpretation.
 - **One merged pass per source PDF:** when one paper supports multiple slide claims, group requests by `work_id` and file version, share a single highlight ID for reused passages, deduplicate overlapping spans, and run `highlight_pdf.mjs` once from the untouched original with a single `SPEC.json`.
 
 ### Generating and Checking Highlights (scripts)
 
-Write a JSON spec and run `scripts/highlight_pdf.mjs` (never pass the same path for `SOURCE.pdf` and `OUTPUT.pdf`):
+Write a JSON spec and run `scripts/highlight_pdf.mjs` (it rejects the same path for `SOURCE.pdf` and `OUTPUT.pdf`):
 
 ```bash
 node scripts/highlight_pdf.mjs SOURCE.pdf OUTPUT.pdf SPEC.json

@@ -34,18 +34,18 @@ Load only the reference needed for the current step; never rely on memory when a
 
 When Codex `presentations` / `pdf` companion skills are installed, follow them alongside these scripts; on other runtimes use `scripts/build_deck.py` (or `python-pptx`), LibreOffice `soffice --headless --convert-to pdf`, and `scripts/pptx_render_qa.py`.
 
-### House-Rules Summary (full spec in [references/house-rules.md](references/house-rules.md))
+### House-Rules Quick Reference (spec: [references/house-rules.md](references/house-rules.md); enforced by `pptx_text_audit.py`)
 
-- **Template precedence (3 tiers):** (1) Medical accuracy, slide-canvas banned wording, zero `noGrp` locks, per-run `lang`, whole-point sizes (`>= 7 pt`), and patient de-identification **always apply**. (2) A user-supplied client/congress VI template overrides master grid, palette, logos, fixed footer zones, and locked VI fonts (`--allow-template-fonts`, deviations listed at delivery). (3) Everywhere else, the defaults below govern.
-- **No grouping locks:** never emit `noGrp="1"` (`noGrp` / 禁止组合) or lock flags; do not group or ungroup objects unprompted.
-- **Typography:** `微软雅黑` (Microsoft YaHei) for East Asian (`<a:ea/>`) and `Arial` for Latin/CS (`<a:latin/>`, `<a:cs/>`) in `theme1.xml` and on runs — never leave inherited Calibri/等线 or add a third typeface.
-- **Font size is decided when the text is written, in whole points:** choose from `7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32` pt; never use auto-fit shrink or scale boxes. **Title size:** `24 pt` default inside a `20–32 pt` band (floor `20 pt`).
-- **Proofing language on every run at creation:** set `lang="zh-CN"` on CJK runs and `lang="en-US"` on Latin runs (across slides, notes, layouts, masters, charts, diagrams, and fields), add matching `<a:endParaRPr>`, and clear stale `err="1"`. Confirm `missing_lang=0 wrong_lang=0 err_flags=0 non_integer_sizes=0` via `pptx_text_audit.py`.
-- **Confidence intervals take English square brackets:** `68% [95% CI 52–81]`, `HR 0.62 [95% CI 0.48–0.80]`; brackets wrap the interval only and appear nowhere else in slide copy.
-- **Citation markers are bare superscript numerals** placed **before** sentence-ending punctuation (`中位 OS 达到 21.9 个月^1,3。`, `baseline="30000"`, one size step down); never `[1]` or `(1)` or after `。`/`.`.
-- **Bottom-left reference box:** one single editable text box per slide at `8 pt` default (`7 pt` floor) in standard NLM short style matching EndNote's `nlm_short.ens` — **no DOI, URL, access date, or filler** (`在线查看`, `查看原文`, `Available from:`).
-- **No defensive hedging, no disclaimers, no extrapolation on slides:** enforce the banned-wording list and design-label substitution table in [references/evidence-and-claims.md](references/evidence-and-claims.md#forbidden-slide-wording). Put boundaries in 3-part speaker notes (`【口播要点】` / `【证据边界与局限】` / `【原始出处定位】`) or backup slides.
-- **Clinical images & published figures:** confirm patient de-identification on clinical/imaging assets; add one `8–9 pt` `Adapted from Author Year^N` credit beneath reproduced published figures.
+- **Template precedence (3 tiers):** (1) medical accuracy, banned slide wording, zero `noGrp` locks, per-run `lang`, whole-point sizes (`>= 7 pt`), patient de-identification always apply; (2) a client/congress VI template overrides grid, palette, logos, footers and VI fonts (`--allow-template-fonts`, deviations listed at delivery); (3) otherwise the defaults below govern.
+- **No grouping locks:** emit no `noGrp="1"` (`noGrp` / 禁止组合); leave grouping state to the user.
+- **Typography:** `微软雅黑` (East Asian) + `Arial` (Latin/CS) in `theme1.xml` and on runs; no third typeface.
+- **Font size is decided when the text is written**, in whole points from `7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32` pt. Title: `24 pt` default, `20–32 pt` band, floor `20 pt`.
+- **Proofing language per run at creation:** `lang="zh-CN"` for CJK, `lang="en-US"` for Latin, matching `<a:endParaRPr>`, stale `err="1"` cleared. Target `missing_lang=0 wrong_lang=0 err_flags=0 non_integer_sizes=0`.
+- **Confidence intervals take English square brackets:** `68% [95% CI 52–81]`, `HR 0.62 [95% CI 0.48–0.80]`; brackets wrap the interval only.
+- **Citation markers are bare superscript numerals** placed **before** sentence-ending punctuation (`中位 OS 达到 21.9 个月^1,3。`, `baseline="30000"`, one size step down), not `[1]`/`(1)`.
+- **Bottom-left reference box:** one editable text box per slide, `8 pt` default (`7 pt` floor), NLM short style (`nlm_short.ens`), no DOI, URL, access date or filler (`在线查看`, `查看原文`, `Available from:`).
+- **No defensive hedging, no disclaimers, no extrapolation on slides:** banned-wording list and design-label table live in [references/evidence-and-claims.md](references/evidence-and-claims.md#forbidden-slide-wording); boundaries go in the 3-part speaker notes (`【口播要点】` / `【证据边界与局限】` / `【原始出处定位】`) or backup slides.
+- **Clinical images & published figures:** confirm patient de-identification; one `8–9 pt` `Adapted from Author Year^N` credit beneath reproduced figures.
 
 ## Page recipes
 

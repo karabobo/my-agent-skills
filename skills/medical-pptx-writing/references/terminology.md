@@ -25,9 +25,9 @@ Apply this checklist during copy authoring and the editorial QA pass so drug nam
 
 ## 4. Statistical reporting
 
-- ** Triads on key results:** point estimate + `[95% CI a–b]` + denominator (`n/N`) or event maturity (`中位随访 24.0 个月`).
+- **Triads on key results:** point estimate + `[95% CI a–b]` + denominator (`n/N`) or event maturity (`中位随访 24.0 个月`).
 - **P values:** report exact values (`P = 0.003`, `P = 0.14`) rather than `P < 0.05` or `NS` whenever the source gives them; cap small values at `P < 0.001` or `P < 0.0001` matching the source.
-- ** Precision:** match the decimal places reported in the primary publication within each metric (`mOS 21.9 vs 15.7 个月`, not `21.9 vs 16 个月`).
+- **Precision:** match the decimal places reported in the primary publication within each metric (`mOS 21.9 vs 15.7 个月`, not `21.9 vs 16 个月`).
 
 ## 5. Punctuation in Chinese vs English slides
 

@@ -14,7 +14,7 @@ For a pre-existing row-per-citation CSV, its row number can be the occurrence ID
 
 ## Stage fields
 
-Keep the five status fields separate: `metadata_status`, `endnote_status`, `online_status`, `pdf_status`, `claim_verdict`. Never let one "complete" flag stand for all five. Keep printed DOI/title in raw fields; write verified DOI/title only after the metadata stage. For an archived PDF record source kind, stable landing URL, version, file path, page count, and SHA-256. Source attempts may live in a separate log keyed by work ID. Never store credentials, cookies, or expiring download links.
+Keep the five status fields separate: `metadata_status`, `endnote_status`, `online_status`, `pdf_status`, `claim_verdict` — no single "complete" flag stands for all five. Keep printed DOI/title in raw fields; write verified DOI/title only after the metadata stage. For an archived PDF record source kind, stable landing URL, version, file path, page count, and SHA-256. Source attempts may live in a separate log keyed by work ID.
 
 ## Status values
 
@@ -53,4 +53,4 @@ Reuse work/occurrence/claim/evidence IDs. Record a baseline as output paths plus
 
 Reconcile counts separately: slide occurrences, distinct works, verified metadata, PDFs by source, unresolved works, claims by verdict, and highlighted copies. Every incomplete item needs a reason and a next route. Holding a PDF is not claim support; a highlight is evidence only when the claim ledger ties it to the exact passage and its qualifiers.
 
-Claim-review and highlight completion follows the per-proposition coverage and the two acceptance passes in [evidence-review.md](evidence-review.md); naming, verified metadata, or an acquired PDF never replace an evidence judgment.
+Claim-review and highlight completion follows the per-proposition coverage and the two acceptance passes in [evidence-review.md](evidence-review.md); naming, verified metadata, or an acquired PDF do not substitute for an evidence judgment.

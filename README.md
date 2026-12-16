@@ -116,11 +116,15 @@ frontmatter contract differs from Codex in four ways that matter:
 | Trigger hint | `whenToUse` unused | `whenToUse` rendered in the catalog | carried through |
 | Codex artifacts | `agents/openai.yaml` used | ignored | not copied |
 
-The description case is the one that bites. `ablesci-literature-assist`'s
-description is 527 characters, so DSH's own truncation would cut it at
-`...Do not use this skill for Chinese-language or...` — losing exactly the
-clause that tells the model when *not* to use the skill. The adapter instead
-trims the positive clause and always keeps the negative scope clause whole.
+The description case is the one that bites. A description whose negative scope
+clause would be cut off by DSH's own truncation at 500 normalized characters
+would lose the sentence that tells the model when *not* to use the skill, so
+the adapter trims the positive clause instead and keeps the negative clause
+whole. The split is driven by the English markers `do not use`, `don't use`,
+`not for`, `not use`; a bilingual description written with Chinese-only
+markers (`不适用` / `不负责`) is not split, and falls back to plain truncation.
+The current corpus fits under the cap (longest `description` is 318 chars), so
+the rebalance path only fires when a future skill grows past it.
 
 ### Usage
 

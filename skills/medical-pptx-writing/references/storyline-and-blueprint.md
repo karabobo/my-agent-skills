@@ -40,7 +40,7 @@ Example handoffs:
 | Title | Question or evidence-matched conclusion |
 | Key claim | One primary claim |
 | Evidence/visual | Exact study, chart, diagram, or table |
-| Interpretation | What the evidence means; its limits go to speaker notes or backup slides, never onto the slide as hedging |
+| Interpretation | What the evidence means; limits go to speaker notes or backup slides per [evidence-and-claims.md](evidence-and-claims.md#forbidden-slide-wording) |
 | Clinical meaning | Relevance to decision or understanding |
 | Transition | Link from previous and question for next |
 | Source | Claim-source locator |
