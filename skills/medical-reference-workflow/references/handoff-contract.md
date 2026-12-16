@@ -16,6 +16,8 @@ For a pre-existing row-per-citation CSV, its row number can be the occurrence ID
 
 Keep the five status fields separate: `metadata_status`, `endnote_status`, `online_status`, `pdf_status`, `claim_verdict` — no single "complete" flag stands for all five. Keep printed DOI/title in raw fields; write verified DOI/title only after the metadata stage. For an archived PDF record source kind, stable landing URL, version, file path, page count, and SHA-256. Source attempts may live in a separate log keyed by work ID.
 
+Extend the manifest with these stage fields; preserve original wording, corrections, source attempts, file provenance, version, and unresolved states. "Missing PDF", "has PDF", and "claim supported" are three different states — never turn a missing PDF into a verified citation, or a verified citation into a supported claim.
+
 ## Status values
 
 This table is the single source of allowed values. Skills reference it instead of redefining their own. Machine values are English snake_case; `尚未确认` is only the human-facing label for any `pending` / unresolved value.
@@ -30,7 +32,7 @@ This table is the single source of allowed values. Skills reference it instead o
 | `claim_verdict` | `pdf-claim-highlighter`, `selective-literature-highlight` | `supported`, `partially_supported`, `contradicted`, `not_found`, `source_mismatch` (definitions in [evidence-review.md](evidence-review.md)) |
 | `coverage_state` | highlight acceptance | `marked`, `reused`, `no_support`, `source_missing`, `not_marked` (definitions in [evidence-review.md](evidence-review.md)) |
 
-`user_handled` covers Chinese-language literature, conference items, and website-only citations that stay with the user by default.
+`user_handled` covers Chinese-language literature, conference items, and website-only citations that stay with the user by default; continue the relevant stage when the user supplies them or asks.
 
 ## PDF naming for a slide-literature package
 
@@ -52,5 +54,7 @@ Reuse work/occurrence/claim/evidence IDs. Record a baseline as output paths plus
 ## Completion checks
 
 Reconcile counts separately: slide occurrences, distinct works, verified metadata, PDFs by source, unresolved works, claims by verdict, and highlighted copies. Every incomplete item needs a reason and a next route. Holding a PDF is not claim support; a highlight is evidence only when the claim ledger ties it to the exact passage and its qualifiers.
+
+A first delivery covers every authorized item, with explicit exceptions; file or highlight counts never stand in for claim coverage. Incremental revisions record the baseline, merge state, and current entry point as described above; escalate title/DOI conflicts, edition mismatches, and inaccessible full text as explicit pending decisions. A stage that was not executed is never reported as complete.
 
 Claim-review and highlight completion follows the per-proposition coverage and the two acceptance passes in [evidence-review.md](evidence-review.md); naming, verified metadata, or an acquired PDF do not substitute for an evidence judgment.

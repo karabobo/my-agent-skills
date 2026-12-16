@@ -36,11 +36,10 @@ For slides this workflow produces or repairs, `medical-pptx-writing` is the only
 | Full slide claim audit, when requested | `pdf-claim-highlighter` | Every in-scope claim has a verdict and source location |
 | Focused literature highlights, when requested | `selective-literature-highlight` | Only authorized spans marked in the authorized mode; semantic and position acceptance both passed |
 
-Search the specified local EndNote library before online sources unless the user chooses otherwise. Inside online acquisition, try open access and user-authorized institutional access before the authorized Sci-Hub fallback (`../literature-source-archive/scripts/scihub_fetch.mjs`). Extend the manifest with stage fields; preserve original wording, corrections, source attempts, file provenance, version, and unresolved states. "Missing PDF", "has PDF", and "claim supported" are three different states — never turn a missing PDF into a verified citation, or a verified citation into a supported claim.
+### Stage order
 
-### Scope and reporting
+Run the stages in the order of the table above: search the specified local EndNote library before online sources unless the user chooses otherwise, and inside online acquisition try open access, then user-authorized institutional access, then the authorized Sci-Hub fallback (`../literature-source-archive/scripts/scihub_fetch.mjs`). How the manifest is shaped — stage fields, status values, `user_handled` defaults, incremental revisions, count reconciliation, and escalation of conflicts — is defined in [references/handoff-contract.md](references/handoff-contract.md); keep the manifest to that contract instead of restating it here.
 
-- Keep Chinese-language publications, conference items, and website citations visible as `user_handled` by default; continue the relevant stage when the user supplies them or asks.
-- A first delivery covers every authorized item, with explicit exceptions; file or highlight counts never stand in for claim coverage. Incremental revisions record the baseline, merge state, and current entry point as the handoff contract describes.
-- Escalate title/DOI conflicts, edition mismatches, and inaccessible full text as explicit pending decisions.
+### Reporting
+
 - Report per-stage counts, links to deliverables, missing items, and limitations. A stage that was not executed is never reported as complete.
