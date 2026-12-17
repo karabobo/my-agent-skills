@@ -257,7 +257,20 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
         self.assertIn("## 状态值", contract)
         for field in ("inventory_status", "metadata_status", "endnote_status", "online_status", "ablesci_status", "claim_verdict", "coverage_state"):
             self.assertIn(field, contract)
+        # The contract defines each stage's read/write columns, not just the status enums.
+        self.assertIn("## 阶段接口", contract)
+        for stage in ("pptx-citation-inventory", "bibliographic-metadata-resolver", "endnote-pdf-retrieval",
+                      "literature-source-archive", "ablesci-literature-assist", "pdf-claim-highlighter",
+                      "selective-literature-highlight"):
+            self.assertIn(stage, contract.split("## 阶段接口", 1)[1], stage)
+        # The workflow delegates to stages instead of reaching into their script paths.
+        workflow = self.read("skills", "medical-reference-workflow", "SKILL.md")
+        self.assertNotIn("scihub_fetch.mjs", workflow)
         claims_ref = self.read("skills", "medical-pptx-writing", "references", "evidence-and-claims.md")
+        # The authoring claim plan is explicitly not the verification ledger.
+        self.assertIn("创作期拟写台账", claims_ref)
+        self.assertIn("不填 `claim_verdict`", claims_ref)
+        self.assertIn("Authoring Claim Plan", claims_ref)
         self.assertIn("### 用研究设计而不是对冲措辞表达证据强度", claims_ref)
         highlight_skill = self.read("skills", "selective-literature-highlight", "SKILL.md")
         for required in ("npm install", "scripts/highlight_pdf.mjs", "`near`", "`region`", "`occurrence`"):

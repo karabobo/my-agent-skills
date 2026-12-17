@@ -14,8 +14,10 @@ whenToUse: "用户提供 PPT/PPTX 文件，要求清点每页脚注参考文献�
 2. 按页面所示原样保留每条引文，附幻灯片页码、页内 `reference_index`、位置提示，以及可见的上标/编号与脚注对应关系。`reference_index` 规则见 [交接契约](../medical-reference-workflow/references/handoff-contract.md#幻灯片文献包的-pdf-命名)：印出的编号保留，无编号列表按可见顺序从 1 编号，顺序不明以及截断或含糊的引文标 `pending` 而不修补；没有参考文献表的说明书页或后来补充的来源，记为无编号/建议引用，不臆造序号。
 3. 判断表面文献类型为何种文档，并把页面上印出的 DOI、PMID 或 URL 作为原始字段记录。题录修正与标识符确认留给 `bibliographic-metadata-resolver`。
 4. 对疑似重复的参考文献分组，但保留每一处幻灯片出现位置。标记疑似版本差异，由题录阶段判断是否同一作品。
-5. 在用户指定位置写出 UTF-8 编码的 CSV 或电子表格。至少保留 `id`、`slide`、`reference_index`、`raw_citation`、`type`、`raw_doi`、`raw_url`、`duplicate_candidate`、`inventory_status`、`notes`；新增列而不是丢弃清单原有字段。
+5. 在用户指定位置写出 UTF-8 编码的 CSV 或电子表格，按[交接契约的阶段接口](../medical-reference-workflow/references/handoff-contract.md#阶段接口)写入本阶段各列；新增列而不是丢弃清单原有字段。
 
 提取结果与每一页渲染图比对完成后才结束，并报告行数、暂定分组数、`pending` 条目数量与无引文页数量。本 skill 只交付原始引文；DOI 核实与论断核验属于后续阶段。
 
 组装幻灯片文献包时，遵循 [交接契约](../medical-reference-workflow/references/handoff-contract.md#幻灯片文献包的-pdf-命名) 中的 PDF 命名规则。
+
+单跑本阶段时只写上述最小输出列；多阶段联跑时按[交接契约的阶段接口](../medical-reference-workflow/references/handoff-contract.md#阶段接口)补齐其余列。

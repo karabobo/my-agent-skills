@@ -94,7 +94,7 @@ unzip -p deck.pptx 'ppt/slides/slide*.xml' | grep -o 'noGrp="1"' | wc -l   # 期
   ```
 
 - 在 `ppt/theme/theme1.xml`（`<a:majorFont>`/`<a:minorFont>`）中设置一次该组合，后续形状即可继承。用 `unzip -p deck.pptx ppt/theme/theme1.xml | grep -o 'typeface="[^"]*"' | sort -u` 抽查主题。
-- 只用整数磅，写文字时就选定：8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32。创建 run 时就在其上设 `sz`；缩放文本框、自动缩小或调整复制块尺寸，才会产生 10.5、13.13、8.63 pt 这样的字号。
+- 只用整数磅，写文字时就选定；完整阶梯与 `24 pt` 标题默认值、`20–32 pt` 区间、`7 pt` 下限见 [house-rules.md](house-rules.md#4-字体与整数磅字号)。创建 run 时就在其上设 `sz`；缩放文本框、自动缩小或调整复制块尺寸，才会产生 10.5、13.13、8.63 pt 这样的字号。
 
   ```python
   from pptx.util import Pt
@@ -103,8 +103,7 @@ unzip -p deck.pptx 'ppt/slides/slide*.xml' | grep -o 'noGrp="1"' | wc -l   # 期
   run.font.size = Pt(14)          # 整数磅，在文字写入文件之前设定
   ```
 
-- 标题字号：默认 24 pt，允许 20–32 pt。
-- 文件里已存在的小数 `sz` 属于待修复情况：四舍五入到最近的整数磅，标题保持在 20 pt 及以上，参考文献保持 7 pt 及以上。
+- 文件里已存在的小数 `sz` 属于待修复情况：按 house-rules 的阶梯四舍五入，标题与参考文献分别受各自下限约束。
 - 字体按名称引用，默认不嵌入；幻灯片需在没有微软雅黑/Arial 的机器上完全一致时，须说明这一点。
 
 ## 校对语言（实现）

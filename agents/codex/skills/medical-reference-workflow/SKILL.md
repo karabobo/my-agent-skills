@@ -22,19 +22,21 @@ whenToUse: "用户要求串联执行医学 PPT 文献两个及以上阶段（如
 
 ## 阶段
 
-| 阶段 | Skill | 交接条件 |
-| --- | --- | --- |
-| 幻灯片引文清点 | `pptx-citation-inventory` | 每页渲染结果均检查；保留原始引文、`reference_index` 与重复出现位置 |
-| DOI 与题录核实 | `bibliographic-metadata-resolver` | 每篇作品都有已核实身份或有据可查的未解决理由 |
-| 本地 EndNote 检索 | `endnote-pdf-retrieval` | 指定库只读检索完成；复制的文件经哈希校验 |
-| 联网来源获取 | `literature-source-archive` | 未解决作品依次尝试开放获取、用户已授权机构访问、已授权 Sci-Hub 兜底；每次尝试与校验通过的 PDF 都注明来源与版本 |
-| 按需英文互助 | `ablesci-literature-assist` | 一次一个 DOI；元数据与下载文件校验通过后才可采纳 |
-| 按需整套幻灯片论断审计 | `pdf-claim-highlighter` | 每条范围内论断都有判定值与原句定位 |
-| 按需文献精选高亮 | `selective-literature-highlight` | 仅在授权模式下标记授权范围；语义与位置两道验收均通过 |
+| 阶段 | Skill |
+| --- | --- |
+| 幻灯片引文清点 | `pptx-citation-inventory` |
+| DOI 与题录核实 | `bibliographic-metadata-resolver` |
+| 本地 EndNote 检索 | `endnote-pdf-retrieval` |
+| 联网来源获取 | `literature-source-archive` |
+| 按需英文互助 | `ablesci-literature-assist` |
+| 按需整套幻灯片论断审计 | `pdf-claim-highlighter` |
+| 按需文献精选高亮 | `selective-literature-highlight` |
+
+每个阶段读哪些列、写哪些列、满足什么条件才交给下一阶段，见[交接契约的阶段接口](references/handoff-contract.md#阶段接口)；本表只定顺序与委派。
 
 ## 阶段顺序
 
-按上表顺序执行：除用户另有选择，先检索指定本地 EndNote 库再查在线来源；在线获取内部先开放获取，再用户已授权机构访问，最后是已授权的 Sci-Hub 兜底（`../literature-source-archive/scripts/scihub_fetch.mjs`）。清单的结构——阶段字段、状态值、`user_handled` 默认、增量修订、数量对账、冲突升级——定义在[交接契约](references/handoff-contract.md)中；清单按该契约维护，不在此重复。
+按上表顺序执行：除用户另有选择，先检索指定本地 EndNote 库再查在线来源；在线获取内部先开放获取，再用户已授权机构访问，最后是已授权的 Sci-Hub 兜底。清单的结构——阶段字段、状态值、`user_handled` 默认、增量修订、数量对账、冲突升级——定义在[交接契约](references/handoff-contract.md)中；清单按该契约维护，不在此重复。
 
 ## 汇报
 

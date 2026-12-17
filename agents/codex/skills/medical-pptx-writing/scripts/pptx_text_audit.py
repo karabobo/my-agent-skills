@@ -97,13 +97,18 @@ FALLBACK_BANNED_PHRASES = (
     "不能简单说", "不能解释", "不能断言", "不能认定", "不能确定", "不能确认",
     "不能保证", "不能承诺", "不能断定", "不能当作", "不能当做", "不能视为",
     "不能直接", "不能只看", "无法说明", "无法证明", "不等于", "不等同于",
-    "并非", "并不是", "而不是", "不代表", "不构成", "未必", "尚不能",
+    "并非", "并不是", "而不是", "不是…而是…", "不代表", "不构成", "未必", "尚不能",
     "还不能", "更准确地说", "仅供参考", "仅供内部使用", "本材料不构成医疗建议",
     "请咨询专业医师", "尚需进一步验证", "有待证实", "初步结果显示", "可能有效",
     "for reference only", "not medical advice", "further validation is needed",
     "所有患者", "全人群", "同类药物均可", "class effect", "真实世界同样有效",
+    "可推广至…",
 )
 FALLBACK_LADDER_PT = (7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32)
+BANNED_SECTION_RE = re.compile(
+    r"##\s*(?:幻灯片禁用措辞|Forbidden slide wording)\s+(.*?)(?:\n### |\n## |\Z)",
+    re.S,
+)
 
 ZH = "zh-CN"
 EN = "en-US"
@@ -137,7 +142,7 @@ def load_banned_phrases(ref_path: str = CLAIMS_REF_PATH) -> tuple[str, ...]:
         return FALLBACK_BANNED_PHRASES
     with open(ref_path, "r", encoding="utf-8") as handle:
         text = handle.read()
-    match = re.search(r"## Forbidden slide wording\s+(.*?)(?:\n### |\n## |\Z)", text, re.S)
+    match = BANNED_SECTION_RE.search(text)
     if not match:
         return FALLBACK_BANNED_PHRASES
     phrases: list[str] = []
@@ -145,18 +150,29 @@ def load_banned_phrases(ref_path: str = CLAIMS_REF_PATH) -> tuple[str, ...]:
         stripped = line.strip()
         if not stripped.startswith("- "):
             continue
-        _, _, payload = stripped.partition(":")
+        _, sep, payload = stripped.partition("：")
+        if not sep:
+            _, sep, payload = stripped.partition(":")
         if not payload:
             continue
         for token in re.split(r"[、；;,]", payload):
             cleaned = token.strip().strip(".。")
-            if not cleaned or "…" in cleaned or "..." in cleaned:
+            if not cleaned:
                 continue
             phrases.append(cleaned)
-    for extra in ("可推广至",):
-        if extra not in phrases:
-            phrases.append(extra)
     return tuple(dict.fromkeys(phrases)) if phrases else FALLBACK_BANNED_PHRASES
+
+
+def banned_phrase_matches(phrase: str, text: str) -> bool:
+    """Match a banned phrase, treating ``…`` / ``...`` as a gap between its parts."""
+    if "…" in phrase or "..." in phrase:
+        parts = [re.escape(p.strip()) for p in re.split(r"…|\.\.\.", phrase) if p.strip()]
+        if not parts:
+            return False
+        return re.search(".*?".join(parts), text, re.I | re.S) is not None
+    if phrase.isascii():
+        return phrase.lower() in text.lower()
+    return phrase in text
 
 
 def _unescape_xml_text(raw: str) -> str:
@@ -541,10 +557,8 @@ def _check_copy_text_rules(part: str, text: str, banned_phrases: tuple[str, ...]
         findings["citation_marker_violations"].append(
             f"{part}: bracketed citation marker {match.group(0)!r} in {text[:50]!r}"
         )
-    lowered = text.lower()
     for phrase in banned_phrases:
-        hit = (phrase.lower() in lowered) if phrase.isascii() else (phrase in text)
-        if hit:
+        if banned_phrase_matches(phrase, text):
             findings["banned_wording_hits"].append(
                 f"{part}: banned phrase {phrase!r} in {text[:50]!r}"
             )
@@ -613,10 +627,8 @@ def _audit_slide_house_rules(
                 findings["warnings"].append(
                     f"{part}: reference box uses {sorted({s // 100 for s in bad_ref_sizes})} pt (expected 8 pt default, 7 pt minimum)"
                 )
-            lowered = full_shape_text.lower()
             for phrase in banned_phrases:
-                hit = (phrase.lower() in lowered) if phrase.isascii() else (phrase in full_shape_text)
-                if hit:
+                if banned_phrase_matches(phrase, full_shape_text):
                     findings["banned_wording_hits"].append(
                         f"{part}: banned phrase {phrase!r} in {full_shape_text[:50]!r}"
                     )
@@ -655,10 +667,8 @@ def _audit_chart_or_diagram_rules(
         return findings
     for match in WRONG_CI_BRACKET_RE.finditer(joined):
         findings["ci_bracket_violations"].append(f"{part}: round brackets around CI ({match.group(0)!r})")
-    lowered = joined.lower()
     for phrase in banned_phrases:
-        hit = (phrase.lower() in lowered) if phrase.isascii() else (phrase in joined)
-        if hit:
+        if banned_phrase_matches(phrase, joined):
             findings["banned_wording_hits"].append(f"{part}: banned phrase {phrase!r}")
     return findings
 
@@ -1018,6 +1028,16 @@ def self_test() -> int:
         checks.append(("catches citations in shape and table", len(bad_rep["citation_marker_violations"]) == 3))
         checks.append(("catches banned wording in shape and table", len(bad_rep["banned_wording_hits"]) >= 2))
         checks.append(("catches DOI in reference box", len(bad_rep["reference_box_violations"]) == 1))
+
+        # The reference doc is the single source of truth; a silent fallback is a regression.
+        parsed = load_banned_phrases()
+        checks.append(("banned phrases parsed from reference doc", len(parsed) >= 30))
+        checks.append(("reference doc parse matches fallback", set(parsed) == set(FALLBACK_BANNED_PHRASES)))
+        checks.append(("ellipsis phrase matches across a gap", banned_phrase_matches("不是…而是…", "这不是疗效而是安全性")))
+        checks.append((
+            "extrapolation phrase is enforced",
+            any(banned_phrase_matches(p, "建议可推广至其他人群") for p in parsed),
+        ))
 
     failed = [name for name, ok in checks if not ok]
     for name, ok in checks:

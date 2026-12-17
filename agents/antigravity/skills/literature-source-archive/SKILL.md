@@ -11,7 +11,7 @@ description: "按开放获取、用户已授权机构访问、已授权 Sci-Hub 
 2. 开放与机构途径都未命中后，才运行下文已授权的 Sci-Hub 兜底。
 3. 下载前先检查目标目录。已有文件按 DOI/标题与版本匹配，不能只看文件名；保留已有文件。若不同版本值得保留，使用无歧义的新文件名。
 4. 对每个候选确认 PDF 签名、页数不为零、可读的标题/DOI 或等效元数据，以及是正文还是补充材料/某个版本。来源类型标为以下之一：正式发表全文、作者手稿、补充材料、会议壁报/摘要、摘要网页打印件、XML 或转换文件。有效的 PDF 或摘要打印件不能填补正式全文的空缺，XML 转换件也绝不称为正式发表 PDF。复制或移动暂存文件时比对哈希。
-5. 更新或新建清单，字段为 `id`、`doi`、`title`、`online_status`、`source`、`source_url`、`access_route`、`file`、`version`、`pages`、`sha256`、`notes`，并保留原有全部列与引文出现位置。状态值见[交接契约](../medical-reference-workflow/references/handoff-contract.md#状态值)。另设的尝试日志可以记录同一作品多个候选来源，但不得包含凭据、cookie 或会过期的下载令牌。
+5. 按[交接契约的阶段接口](../medical-reference-workflow/references/handoff-contract.md#阶段接口)更新或新建清单，并保留原有全部列与引文出现位置；状态值见[交接契约](../medical-reference-workflow/references/handoff-contract.md#状态值)。另设的尝试日志可以记录同一作品多个候选来源，但不得包含凭据、cookie 或会过期的下载令牌。
 
 ## 已授权的 Sci-Hub 兜底
 
