@@ -164,12 +164,21 @@ def load_banned_phrases(ref_path: str = CLAIMS_REF_PATH) -> tuple[str, ...]:
 
 
 def banned_phrase_matches(phrase: str, text: str) -> bool:
-    """Match a banned phrase, treating ``…`` / ``...`` as a gap between its parts."""
+    """Match a banned phrase, treating ``…`` / ``...`` as a gap within one sentence.
+
+    The gap never crosses a sentence end or a paragraph break, so ``不是…而是…``
+    in one shape and ``而是`` in a later shape cannot produce a false positive.
+    A trailing ellipsis (``可推广至…``) is a plain prefix match.
+    """
     if "…" in phrase or "..." in phrase:
-        parts = [re.escape(p.strip()) for p in re.split(r"…|\.\.\.", phrase) if p.strip()]
+        parts = [p.strip() for p in re.split(r"…|\.\.\.", phrase)]
+        trailing_gap = not parts[-1]
+        parts = [re.escape(p) for p in parts if p]
         if not parts:
             return False
-        return re.search(".*?".join(parts), text, re.I | re.S) is not None
+        gap = r"(?:[^。！？；.!?;\n]{1,40})"
+        pattern = gap.join(parts) + ("(?:%s)?" % gap if trailing_gap else "")
+        return re.search(pattern, text, re.I) is not None
     if phrase.isascii():
         return phrase.lower() in text.lower()
     return phrase in text
@@ -1034,6 +1043,9 @@ def self_test() -> int:
         checks.append(("banned phrases parsed from reference doc", len(parsed) >= 30))
         checks.append(("reference doc parse matches fallback", set(parsed) == set(FALLBACK_BANNED_PHRASES)))
         checks.append(("ellipsis phrase matches across a gap", banned_phrase_matches("不是…而是…", "这不是疗效而是安全性")))
+        checks.append(("ellipsis phrase does not cross paragraphs", not banned_phrase_matches("不是…而是…", "这不是疗效\n而是安全性")))
+        checks.append(("ellipsis phrase does not cross sentences", not banned_phrase_matches("不是…而是…", "这不是疗效。而是安全性")))
+        checks.append(("trailing ellipsis matches a prefix", banned_phrase_matches("可推广至…", "建议可推广至其他人群")))
         checks.append((
             "extrapolation phrase is enforced",
             any(banned_phrase_matches(p, "建议可推广至其他人群") for p in parsed),

@@ -275,6 +275,9 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
         highlight_skill = self.read("skills", "selective-literature-highlight", "SKILL.md")
         for required in ("npm install", "scripts/highlight_pdf.mjs", "`near`", "`region`", "`occurrence`"):
             self.assertIn(required, highlight_skill)
+        # A delegated run skips only verification/verdict, never the marking or QA steps.
+        self.assertIn("仅跳过第 1 步的文献身份核验与判定", highlight_skill)
+        self.assertIn("继续执行至第 5 步验收", highlight_skill)
         highlight_js = self.read("skills", "selective-literature-highlight", "scripts", "highlight_pdf.mjs")
         for fn in ("export function findOccurrences", "export function selectOccurrences", "--self-test"):
             self.assertIn(fn, highlight_js)
