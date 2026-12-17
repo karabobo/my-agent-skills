@@ -36,7 +36,7 @@ description: "策划、撰写、设计并生成循证医学 PPTX 幻灯片（医
 - **创建 run 时即设校对语言：** 中文用 `lang="zh-CN"`，拉丁字符用 `lang="en-US"`，与 `<a:endParaRPr>` 一致，清除残留的 `err="1"`。目标：`missing_lang=0 wrong_lang=0 err_flags=0 non_integer_sizes=0`。
 - **置信区间用英文方括号夹住区间本身：** `68% [95% CI 52–81]`、`HR 0.62 [95% CI 0.48–0.80]`；方括号只包区间。
 - **引用标记为纯数字上标**，放在句末标点**之前**（`中位 OS 达到 21.9 个月^1,3。`，`baseline="30000"`，字号比正文低一档），不用 `[1]`/`(1)`。
-- **左下角参考文献框：** 每页一个可编辑文本框，默认 `8 pt`（下限 `7 pt`），NLM 简式（`nlm_short.ens`），不写 DOI、网址、访问日期或填充语（`在线查看`、`查看原文`、`Available from:`）。
+- **左下角参考文献框：** 每页一个可编辑文本框，默认 `8 pt`（下限 `7 pt`），`nlm_short` 样式（`nlm_short.ens`，字符串用 `reference-format` skill 生成），不写 DOI、网址、访问日期或填充语（`在线查看`、`查看原文`、`Available from:`）。
 - **幻灯片上不对冲、不写免责声明、不外推：** 禁用措辞清单与设计标签替代表见 [references/evidence-and-claims.md](references/evidence-and-claims.md#幻灯片禁用措辞)；边界写进三段式演讲者备注（`【口播要点】` / `【证据边界与局限】` / `【原始出处定位】`）或备用页。
 - **临床图像与已发表图片：** 确认患者去标识；转载图下方加一条 `8–9 pt` 的 `Adapted from Author Year^N` 署名。
 

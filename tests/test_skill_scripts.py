@@ -16,6 +16,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -282,13 +283,48 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
         for fn in ("export function findOccurrences", "export function selectOccurrences", "--self-test"):
             self.assertIn(fn, highlight_js)
 
+    def test_reference_format_skill(self):
+        skill = self.read("skills", "reference-format", "SKILL.md")
+        styles = self.read("skills", "reference-format", "references", "styles.md")
+        script = os.path.join(ROOT, "skills", "reference-format", "scripts", "format_citation.py")
+        self.assertTrue(os.path.isfile(script), script)
+        for style in ("nlm_short", "gbt7714", "ama", "vancouver"):
+            self.assertIn(style, skill)
+            self.assertIn(style, styles)
+        # Default style is nlm_short and the user must be asked when it is unspecified.
+        self.assertIn("nlm_short`（**默认**）", skill)
+        self.assertIn("未指定样式时先问用户", skill)
+        # Formatting rules live here, not in house-rules.
+        house_rules = self.read("skills", "medical-pptx-writing", "references", "house-rules.md")
+        self.assertIn("reference-format", house_rules)
+        self.assertNotIn("作者（按该样式截断）", house_rules)
+        visual = self.read("skills", "medical-pptx-writing", "references", "visual-and-editable-production.md")
+        self.assertIn("reference-format", visual)
+        result = subprocess.run([sys.executable, script, "--self-test"],
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        payload = json.loads(result.stdout.strip().splitlines()[-1])
+        self.assertTrue(payload["ok"], payload)
+        self.assertGreaterEqual(payload["checks"], 20)
+        # A record without year refuses formatting.
+        with tempfile.TemporaryDirectory() as tmp:
+            records = os.path.join(tmp, "records.json")
+            with open(records, "w", encoding="utf-8") as handle:
+                json.dump([{"title": "T", "year": ""}], handle)
+            res = subprocess.run([sys.executable, script, "--input", records],
+                                 capture_output=True, text=True, check=False)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            out = json.loads(res.stdout)
+            self.assertIsNone(out[0]["reference_string"])
+            self.assertIn("error", out[0])
+
     def test_skills_are_single_chinese_documents(self):
         sys.path.insert(0, os.path.join(ROOT, "scripts"))
         from lib.skill_ir import CATALOG_DESCRIPTION_MAX_LENGTH, normalize_description, parse_skill
 
         names = sorted(n for n in os.listdir(os.path.join(ROOT, "skills"))
                        if os.path.isdir(os.path.join(ROOT, "skills", n)) and not n.startswith("."))
-        self.assertEqual(len(names), 10, names)
+        self.assertEqual(len(names), 11, names)
         for name in names:
             self.assertFalse(name.endswith(("-zh", "-en")), name)
             skill_path = os.path.join(ROOT, "skills", name, "SKILL.md")

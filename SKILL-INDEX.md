@@ -2,7 +2,7 @@
 
 由 `scripts/generate_skill_index.py` 自动生成，请勿手改。
 
-共 10 个 skill。规范源在 `skills/`；各 agent 的渲染结果由 `scripts/sync-skills.sh` 生成到 `agents/<agent>/` 下。
+共 11 个 skill。规范源在 `skills/`；各 agent 的渲染结果由 `scripts/sync-skills.sh` 生成到 `agents/<agent>/` 下。
 
 ## Agent 目录
 
@@ -29,4 +29,5 @@
 | `medical-reference-workflow` | 统筹医学 PPT 参考文献全流程：引文提取、DOI 题录核实、优先查本地 EndNote、联网获取 PDF、按需科研通求助及论断高亮，含幻灯片版式与参考文献约束。 |
 | `pdf-claim-highlighter` | 将整套医学 PPT 的具体论断逐条对照原文 PDF，输出论断级核对台账；逐篇精选高亮交给 selective-literature-highlight。 |
 | `pptx-citation-inventory` | 从 PPT/PPTX 逐页提取参考文献，尤其是页脚小字，生成可追溯到页码的原始引文清单；不负责 DOI 题录核实、下载 PDF 或验证论断。 |
+| `reference-format` | 把已核实的题录字段按指定样式（默认 nlm_short，另有 GB/T 7714、AMA、Vancouver）格式化为参考文献字符串，并检查手工引文是否符合样式；不联网、不核实题录身份、不下载全文。 |
 | `selective-literature-highlight` | 对医学论断所引文献制作关键、简洁、克制、可见的原生 PDF 精选高亮；适用于逐篇核对后的证据标记，不用于装饰性大片涂色或整套 PPT 论断审计。 |

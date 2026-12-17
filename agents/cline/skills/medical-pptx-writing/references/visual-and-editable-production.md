@@ -134,5 +134,5 @@ unzip -p deck.pptx 'ppt/slides/slide*.xml' | grep -o 'noGrp="1"' | wc -l   # 期
 ## 左下角参考文献列表（实现）
 
 - 每页一个文本框，锚定左下，宽度覆盖内容区底部边距以上、并与左侧文字边距对齐。
-- 每条参考文献一段，采用 NLM 简式（`nlm_short.ens`）；按 `nlm_short.ens` 定义的作者截断规则处理（从 EndNote 导出一条参考文献确认）。
+- 每条参考文献一段，采用 `nlm_short` 样式（`nlm_short.ens`）；把题录字段交给 `reference-format` skill 生成或校验字符串，不在此手写截断规则。
 - 渲染通过后，确认该框完整、未被截断、在页面内且未被其他对象遮挡。

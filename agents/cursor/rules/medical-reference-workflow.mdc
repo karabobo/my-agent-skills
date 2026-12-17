@@ -17,7 +17,7 @@ alwaysApply: false
 
 ## 幻灯片版式
 
-本流程产出或修复的幻灯片，其版式、字体排版、引用标记与参考文献框规则只以 `medical-pptx-writing` 为准；整份幻灯片的制作交给该 skill。
+本流程产出或修复的幻灯片，其版式、字体排版、引用标记与参考文献框规则只以 `medical-pptx-writing` 为准；整份幻灯片的制作交给该 skill。参考文献字符串由 `reference-format` 生成与校验（默认 `nlm_short`，未指定样式时先问用户）。
 
 ## 阶段
 
