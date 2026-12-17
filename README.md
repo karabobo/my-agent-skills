@@ -27,6 +27,7 @@ skills/                        # 规范源（中文单语）
   medical-reference-workflow/
   pdf-claim-highlighter/
   pptx-citation-inventory/
+  reference-format/
   selective-literature-highlight/
 agents/                        # 各 agent 的渲染结果，一 agent 一目录（已提交）
   antigravity/skills/

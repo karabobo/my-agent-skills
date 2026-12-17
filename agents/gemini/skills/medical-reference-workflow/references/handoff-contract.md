@@ -34,6 +34,24 @@
 
 `user_handled` 用于默认留给用户自行处理的中文文献、会议条目与纯网址引用；用户补充这些条目或提出要求时，继续执行相关阶段。
 
+## 阶段接口
+
+每个阶段只读写下表列出的列。字段的完整取值以「状态值」表为准；本表说明谁能开始、写什么、满足什么条件才交给下一阶段。各 skill 正文不重复列字段清单。
+
+| 阶段（skill） | 读取 | 写入 | 完成闸门 → 交接 |
+|---|---|---|---|
+| 幻灯片引文清点（`pptx-citation-inventory`） | PPT/PPTX 全部页面及渲染结果 | `id`、`slide`、`reference_index`、`raw_citation`、`type`、`raw_doi`、`raw_url`、`duplicate_candidate`、`inventory_status`、`notes` | 每页渲染比对完成并报告行数、`pending` 数与无引文页 → 题录核实 |
+| DOI 与题录核实（`bibliographic-metadata-resolver`） | `raw_doi`、`raw_url`、`raw_citation`、`slide`、`reference_index` | `doi`、`pmid`、`pmcid`、`title_norm`、`citation_full`、`source_url`、`metadata_status` | 每篇作品 `verified` 或有据可查的未解决理由（`metadata_status` 非 `verified`）→ 本地 EndNote |
+| 本地 EndNote 检索（`endnote-pdf-retrieval`） | `doi`、`title_norm`、`slide` | `endnote_status`、`endnote_library`、`endnote_record`、`attachment_source`、`archived_file`、`version`、`sha256` | 指定库只读检索完成、已复制文件哈希一致；无附件或无记录 → 联网来源获取 |
+| 联网来源获取（`literature-source-archive`） | 未解决的引文条目 | `online_status`、`source`、`source_url`、`access_route`、`file`、`version`、`pages`、`sha256`、`notes` | 依次尝试开放获取 → 已授权机构访问 → 已授权 Sci-Hub 兜底；`unresolved_after_authorized_sources` → 科研通或用户 |
+| 按需英文互助（`ablesci-literature-assist`） | 英文 `doi` | `ablesci_status`、已保存文件路径与 `sha256` | 一次一个 DOI；元数据与下载文件校验通过，且经用户授权后才采纳 → 返回清单 |
+| 按需整套幻灯片论断审计（`pdf-claim-highlighter`） | 幻灯片实际文本、已校验 PDF、`work_id`/`slide` | `claim_id`、`proposition_id`、`evidence_id`、`claim_verdict`、`coverage_state` | 每条范围内命题都有判定值与原句定位 → 高亮（若有） |
+| 按需文献精选高亮（`selective-literature-highlight`） | 已判定的命题、`work_id`、页码/摘录、`claim_verdict` | 高亮副本路径、标注数量、`coverage_state` | 语义与位置两道验收均通过 → 交付 |
+
+上游为自产幻灯片时，可用 `medical-pptx-writing` 的创作期拟写台账（Authoring Claim Plan）初始化 `work_id`、`slide` 与 `reference_index`，无需从渲染结果反扒；该台账不是核对结果，`claim_verdict` 仍必须由论断审计阶段填写。
+
+`claim_verdict` 与 `coverage_state` 的含义、高亮模式与验收规则见 [evidence-review.md](evidence-review.md)。
+
 ## 幻灯片文献包的 PDF 命名
 
 组装幻灯片文献包时，每个 PDF 命名为 `Px-x，author-year-title.pdf`。被多页引用的作品列出全部位置：`Px-x，Px-x，Px-x，author-year-title.pdf`。每个位置后的分隔符是全角逗号 `，`。

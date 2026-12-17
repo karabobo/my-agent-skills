@@ -31,16 +31,22 @@
 
 字段无法核实时用 `尚未确认`，不做推断。
 
-## 论断台账结构
+## 创作期拟写台账（Authoring Claim Plan）
+
+这是**制作前**的拟写计划，记录准备在幻灯片上写什么、出处在哪里。它**不是**交付前的论断核对结果：原文是否支持该论断、`claim_verdict` 判定值与覆盖状态，只由 `medical-reference-workflow` 的 `evidence-review.md` 定义，并由 `pdf-claim-highlighter` 填写；本表不填 `claim_verdict`。
 
 | 字段 | 要求 |
 |---|---|
-| 幻灯片/主题 | 稳定定位符 |
-| 拟用论断 | 面向观众的准确措辞 |
+| `work_id` | 作品 ID，与交接契约一致；首次出现时分配，供后续题录/PDF/核对阶段复用 |
+| `slide` | 幻灯片页码（按 PPTX 顺序，从 1 起） |
+| `reference_index` | 该作品在该页参考文献表中的位置；无印出编号时按交接契约的 `reference_index` 规则记录 |
+| 拟用论断（`proposed_claim`） | 面向观众的准确措辞 |
 | 人群/情境 | 适应症、线数、亚组、地区 |
 | 终点/数据 | 完整统计量与定义 |
 | 来源 | 确切论文、说明书、指南或附录 |
 | 来源位置 | 页码/表/图/章节 |
+
+自产幻灯片进入文献归档或论断核对阶段时，可用本表初始化 `medical-reference-workflow` 交接契约中的作品 ID 与出现位置 ID，无需从渲染结果反扒；但 `claim_verdict` 必须经 `pdf-claim-highlighter` 对照原文后才能填写。
 
 ## 幻灯片禁用措辞
 

@@ -7,6 +7,7 @@
 # scripts/sync_from_codex_skills.sh:
 #   ablesci-literature-assist, bibliographic-metadata-resolver,
 #   endnote-pdf-retrieval, literature-source-archive, medical-reference-workflow,
-#   pdf-claim-highlighter, pptx-citation-inventory, selective-literature-highlight
+#   pdf-claim-highlighter, pptx-citation-inventory, reference-format,
+#   selective-literature-highlight
 excel-forest-plot
 medical-pptx-writing

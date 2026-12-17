@@ -85,7 +85,7 @@ python3 scripts/build_deck.py --spec blueprint.json --output deck.pptx
 ## 7. 左下角参考文献框
 
 - 每页恰好**一个**可编辑文本框，锚定左下（`86–95%` 高度），每条参考文献一段，默认 `8 pt`（只有 `8 pt` 确实溢出时才用 `7 pt`）。
-- 采用标准 NLM 简式（`nlm_short.ens`）：作者（按该样式截断）、题名、期刊缩写、年份、`volume(issue):pages`。
+- 采用 `nlm_short` 样式（即用户自制的 `nlm_short.ens`，GB/T 7714 的简化版）：`作者. 题名. 刊名, 年, 卷(期): 页码.`，作者超过 3 位列前 3 位后接 `, et al.`，题名后不加 `[J]`。字段格式化与校验调用 `reference-format` skill（规则见其 `references/styles.md`），不要在此复述标点细节。
 - **参考文献框内禁止：** DOI（`10.xxxx/…` 或 `doi:`）、网址（`http://`、`https://`）、访问日期或填充语（`在线查看`、`查看原文`、`Available from:`、`accessed on`）。标识符保留在外部证据清单中。
 
 ## 8. 原图署名与患者去标识

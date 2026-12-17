@@ -16,6 +16,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -257,14 +258,65 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
         self.assertIn("## 状态值", contract)
         for field in ("inventory_status", "metadata_status", "endnote_status", "online_status", "ablesci_status", "claim_verdict", "coverage_state"):
             self.assertIn(field, contract)
+        # The contract defines each stage's read/write columns, not just the status enums.
+        self.assertIn("## 阶段接口", contract)
+        for stage in ("pptx-citation-inventory", "bibliographic-metadata-resolver", "endnote-pdf-retrieval",
+                      "literature-source-archive", "ablesci-literature-assist", "pdf-claim-highlighter",
+                      "selective-literature-highlight"):
+            self.assertIn(stage, contract.split("## 阶段接口", 1)[1], stage)
+        # The workflow delegates to stages instead of reaching into their script paths.
+        workflow = self.read("skills", "medical-reference-workflow", "SKILL.md")
+        self.assertNotIn("scihub_fetch.mjs", workflow)
         claims_ref = self.read("skills", "medical-pptx-writing", "references", "evidence-and-claims.md")
+        # The authoring claim plan is explicitly not the verification ledger.
+        self.assertIn("创作期拟写台账", claims_ref)
+        self.assertIn("不填 `claim_verdict`", claims_ref)
+        self.assertIn("Authoring Claim Plan", claims_ref)
         self.assertIn("### 用研究设计而不是对冲措辞表达证据强度", claims_ref)
         highlight_skill = self.read("skills", "selective-literature-highlight", "SKILL.md")
         for required in ("npm install", "scripts/highlight_pdf.mjs", "`near`", "`region`", "`occurrence`"):
             self.assertIn(required, highlight_skill)
+        # A delegated run skips only verification/verdict, never the marking or QA steps.
+        self.assertIn("仅跳过第 1 步的文献身份核验与判定", highlight_skill)
+        self.assertIn("继续执行至第 5 步验收", highlight_skill)
         highlight_js = self.read("skills", "selective-literature-highlight", "scripts", "highlight_pdf.mjs")
         for fn in ("export function findOccurrences", "export function selectOccurrences", "--self-test"):
             self.assertIn(fn, highlight_js)
+
+    def test_reference_format_skill(self):
+        skill = self.read("skills", "reference-format", "SKILL.md")
+        styles = self.read("skills", "reference-format", "references", "styles.md")
+        script = os.path.join(ROOT, "skills", "reference-format", "scripts", "format_citation.py")
+        self.assertTrue(os.path.isfile(script), script)
+        for style in ("nlm_short", "gbt7714", "ama", "vancouver"):
+            self.assertIn(style, skill)
+            self.assertIn(style, styles)
+        # Default style is nlm_short and the user must be asked when it is unspecified.
+        self.assertIn("nlm_short`（**默认**）", skill)
+        self.assertIn("未指定样式时先问用户", skill)
+        # Formatting rules live here, not in house-rules.
+        house_rules = self.read("skills", "medical-pptx-writing", "references", "house-rules.md")
+        self.assertIn("reference-format", house_rules)
+        self.assertNotIn("作者（按该样式截断）", house_rules)
+        visual = self.read("skills", "medical-pptx-writing", "references", "visual-and-editable-production.md")
+        self.assertIn("reference-format", visual)
+        result = subprocess.run([sys.executable, script, "--self-test"],
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        payload = json.loads(result.stdout.strip().splitlines()[-1])
+        self.assertTrue(payload["ok"], payload)
+        self.assertGreaterEqual(payload["checks"], 20)
+        # A record without year refuses formatting.
+        with tempfile.TemporaryDirectory() as tmp:
+            records = os.path.join(tmp, "records.json")
+            with open(records, "w", encoding="utf-8") as handle:
+                json.dump([{"title": "T", "year": ""}], handle)
+            res = subprocess.run([sys.executable, script, "--input", records],
+                                 capture_output=True, text=True, check=False)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            out = json.loads(res.stdout)
+            self.assertIsNone(out[0]["reference_string"])
+            self.assertIn("error", out[0])
 
     def test_skills_are_single_chinese_documents(self):
         sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -272,7 +324,7 @@ class TestLiteraturePolicyDocs(unittest.TestCase):
 
         names = sorted(n for n in os.listdir(os.path.join(ROOT, "skills"))
                        if os.path.isdir(os.path.join(ROOT, "skills", n)) and not n.startswith("."))
-        self.assertEqual(len(names), 10, names)
+        self.assertEqual(len(names), 11, names)
         for name in names:
             self.assertFalse(name.endswith(("-zh", "-en")), name)
             skill_path = os.path.join(ROOT, "skills", name, "SKILL.md")
